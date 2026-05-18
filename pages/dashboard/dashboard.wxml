@@ -60,6 +60,22 @@
         <text class="calorie-stat-label">{{remainingCalories >= 0 ? '剩余' : '超出'}}</text>
       </view>
     </view>
+
+    <!-- 代谢数据 -->
+    <view class="calorie-meta">
+      <view class="meta-item">
+        <text class="meta-label">🔥 基础代谢</text>
+        <text class="meta-value">{{bmr}} kcal</text>
+      </view>
+      <view class="meta-item">
+        <text class="meta-label">🏃 总消耗</text>
+        <text class="meta-value">{{tdee}} kcal</text>
+      </view>
+      <view class="meta-item">
+        <text class="meta-label">⬇️ 每日缺口</text>
+        <text class="meta-value meta-deficit">{{dailyDeficit}} kcal</text>
+      </view>
+    </view>
   </view>
 
   <!-- 每日行动网格 -->
@@ -91,6 +107,20 @@
         </view>
         <view class="action-progress-bar" wx:if="{{todayWeight}}">
           <view class="action-progress-fill action-progress-green" style="width: 80%"></view>
+        </view>
+      </view>
+
+      <!-- 运动 -->
+      <view class="action-card" bindtap="onShowExerciseInput">
+        <view class="action-icon-wrap action-icon-orange">
+          <text class="action-emoji">🏃</text>
+        </view>
+        <view class="action-info">
+          <text class="action-name">运动</text>
+          <text class="action-detail">{{exerciseCalories > 0 ? exerciseCalories + ' kcal' : '未记录'}}</text>
+        </view>
+        <view class="action-progress-bar" wx:if="{{exerciseCalories > 0}}">
+          <view class="action-progress-fill action-progress-orange" style="width: {{exerciseCalories / 500 * 100}}%"></view>
         </view>
       </view>
 
@@ -164,9 +194,38 @@
   <text class="fab-icon">+</text>
 </view>
 
+<!-- 运动输入浮层 -->
+<view class="weight-overlay {{showExerciseInput ? 'show' : ''}}">
+  <view class="weight-overlay-mask" bindtap="onHideExerciseInput"></view>
+  <view class="weight-overlay-content">
+    <view class="weight-overlay-title">🏃 记录运动</view>
+    <view class="form-group">
+      <input class="input-field exercise-input" placeholder="做了什么运动？如：跑步30分钟" value="{{exerciseDesc}}"
+             bindinput="onExerciseDescInput" />
+    </view>
+    <view class="form-group">
+      <view class="form-label">时长（分钟）</view>
+       <view class="exercise-stepper">
+         <view class="stepper-btn-sm" bindtap="exerciseDurationDown">−</view>
+         <text class="stepper-number-sm">{{exerciseDuration}}</text>
+         <view class="stepper-btn-sm" bindtap="exerciseDurationUp">+</view>
+       </view>
+    </view>
+    <view class="exercise-preview" wx:if="{{exerciseEstimate > 0}}">
+      <text>🔥 预估消耗：{{exerciseEstimate}} kcal</text>
+    </view>
+    <view class="exercise-btns">
+      <button class="btn-ghost" wx:if="{{!exerciseLoading}}" bindtap="onEstimateExercise">🤖 AI 估算热量</button>
+      <button class="btn-ghost" wx:else disabled>⏳ 分析中...</button>
+      <button class="btn-primary" bindtap="onSaveExercise" disabled="{{!exerciseDesc || exerciseEstimate <= 0}}">💾 保存</button>
+    </view>
+  </view>
+</view>
+
 <!-- 体重输入浮层 -->
-<view class="weight-overlay {{showWeightInput ? 'show' : ''}}" bindtap="onHideWeightInput">
-  <view class="weight-overlay-content" catchtap="">
+<view class="weight-overlay {{showWeightInput ? 'show' : ''}}">
+  <view class="weight-overlay-mask" bindtap="onHideWeightInput"></view>
+  <view class="weight-overlay-content">
     <view class="weight-overlay-title">🦦 记录今日体重</view>
     <view class="weight-overlay-input-wrap">
       <input

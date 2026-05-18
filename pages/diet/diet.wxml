@@ -82,11 +82,9 @@
             </view>
           </view>
           <view class="meal-header-right">
+            <view class="meal-toggle {{item.expanded ? 'toggled' : ''}}"></view>
             <view class="meal-add-btn" catchtap="openAddFood" data-type="{{item.type}}">
               <text class="add-icon">+</text>
-            </view>
-            <view class="meal-toggle {{item.expanded ? 'meal-toggle-expanded' : ''}}">
-              <text class="toggle-arrow">{{item.expanded ? '▾' : '▸'}}</text>
             </view>
           </view>
         </view>
@@ -134,19 +132,31 @@
   <!-- ========== 搜索食物弹窗 (OtterLife 分类侧边栏) ========== -->
   <view class="popup-mask {{showSearchPopup ? 'popup-mask-show' : ''}}" bindtap="closeSearchPopup"></view>
   <view class="search-fullscreen {{showSearchPopup ? 'search-fs-show' : ''}}">
-    <!-- 搜索栏 -->
+    <!-- 顶栏：仅关闭按钮 -->
     <view class="search-fs-header">
-      <view class="search-fs-bar">
-        <text class="search-fs-icon">🔍</text>
-        <input class="search-fs-input" placeholder="搜索食物..." value="{{searchKeyword}}"
-               bindinput="onSearchInput" confirm-type="search" focus="{{showSearchPopup}}" />
-        <view class="search-fs-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">✕</view>
-      </view>
+      <text class="search-fs-title">添加食物</text>
       <view class="search-fs-close" bindtap="closeSearchPopup">取消</view>
     </view>
 
-    <!-- 主体：分类侧边栏 + 食物列表 -->
-    <view class="search-fs-body">
+    <!-- 模式切换 -->
+    <view class="search-mode-tabs">
+      <view class="search-mode-tab {{searchMode === 'category' ? 'mode-tab-active' : ''}}"
+            bindtap="switchSearchMode" data-mode="category">📂 分类浏览</view>
+      <view class="search-mode-tab {{searchMode === 'ai' ? 'mode-tab-active' : ''}}"
+            bindtap="switchSearchMode" data-mode="ai">🤖 AI 识别</view>
+    </view>
+
+    <!-- 分类浏览模式 -->
+    <view class="search-fs-body" wx:if="{{searchMode === 'category'}}">
+      <!-- 搜索栏 -->
+      <view class="search-fs-bar">
+        <text class="search-fs-icon">🔍</text>
+        <input class="search-fs-input" placeholder="搜索食物..." value="{{searchKeyword}}"
+               bindinput="onSearchInput" confirm-type="search" />
+        <view class="search-fs-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">✕</view>
+      </view>
+      <!-- 左侧分类 + 右侧列表 -->
+      <view class="search-fs-split">
       <!-- 左侧分类 -->
       <scroll-view class="search-fs-sidebar" scroll-y enhanced show-scrollbar="{{false}}">
         <view class="sidebar-cat {{activeCategory === '' ? 'sidebar-cat-active' : ''}}"
@@ -190,6 +200,65 @@
           <text class="search-fs-hint-text">选择分类浏览食物</text>
         </view>
       </scroll-view>
+      </view>
+    </view>
+
+    <!-- AI 识别模式 -->
+    <view class="search-ai-body" wx:if="{{searchMode === 'ai'}}">
+      <view class="ai-hint" wx:if="{{aiFoods.length === 0 && !aiLoading}}">
+        <text class="ai-hint-icon">🤖</text>
+        <text class="ai-hint-title">AI 智能识别</text>
+        <text class="ai-hint-desc">用自然语言描述你吃了什么</text>
+        <text class="ai-hint-example">例如："早餐吃了一根油条、一个水煮蛋、一杯豆浆"</text>
+      </view>
+
+      <view class="ai-loading" wx:if="{{aiLoading}}">
+        <text class="ai-loading-icon">⏳</text>
+        <text class="ai-loading-text">AI 正在分析中...</text>
+      </view>
+
+      <view class="ai-error" wx:if="{{aiError}}" bindtap="clearAiError">
+        <text class="ai-error-text">{{aiError}}</text>
+      </view>
+
+      <!-- AI 识别结果 -->
+      <view class="ai-results" wx:if="{{aiFoods.length > 0}}">
+        <text class="ai-results-title">识别到 {{aiFoods.length}} 种食物：</text>
+        <view class="ai-result-item" wx:for="{{aiFoods}}" wx:key="index">
+          <view class="ai-result-left">
+            <text class="ai-result-emoji">{{item._emoji || '🍽️'}}</text>
+            <view class="ai-result-info">
+              <text class="ai-result-name">{{item._displayName || item.name}}</text>
+              <text class="ai-result-meta">{{item.weight}}g</text>
+            </view>
+          </view>
+          <view class="ai-result-right">
+            <text class="ai-result-cal">{{item._energy}} kcal</text>
+            <text class="ai-result-source" wx:if="{{item._matched}}">📚</text>
+            <text class="ai-result-source" wx:else>🤖</text>
+          </view>
+        </view>
+
+        <view class="ai-confirm-wrap">
+          <button class="btn-second" bindtap="clearAiResult">重新输入</button>
+          <button class="btn-primary" bindtap="confirmAiFoods">一键添加 {{aiFoods.length}} 种</button>
+        </view>
+      </view>
+
+      <!-- AI 输入区 -->
+      <view class="ai-input-area" wx:if="{{!aiLoading}}">
+        <textarea class="ai-textarea"
+                  placeholder="描述你吃了什么，比如：午餐吃了半碗米饭、番茄炒蛋、一份红烧肉"
+                  value="{{aiInput}}"
+                  bindinput="onAiInput"
+                  maxlength="500"
+                  auto-height />
+        <button class="btn-primary ai-submit-btn"
+                bindtap="submitAiParse"
+                disabled="{{!aiInput || aiLoading}}">
+          🤖 智能识别
+        </button>
+      </view>
     </view>
 
     <!-- 食物详情 & 添加面板（选中食物后弹出） -->

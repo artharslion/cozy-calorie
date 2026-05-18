@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "timeout": 20,
+  "env": {
+    "AI_PROVIDER": "deepseek",
+    "AI_API_KEY": "",
+    "AI_MODEL": "deepseek-chat"
+  }
+}

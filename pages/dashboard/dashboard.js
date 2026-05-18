@@ -1,37 +1,39 @@
 // OtterLife 治愈系 Dashboard - 今日看板
-const storage = require('../../utils/storage.js');
-const app = getApp();
+var storage = require('../../utils/storage.js');
+var aiParser = require('../../utils/ai-food-parser.js');
+var app = getApp();
 
 Page({
   data: {
-    // 日期与问候
     dateStr: '',
     greeting: '',
 
-    // 热量数据
     consumedCalories: 0,
     dailyTarget: 1500,
     remainingCalories: 1500,
     progressDeg: 0,
+    bmr: 0,
+    tdee: 0,
+    dailyDeficit: 0,
 
-    // 饮水数据
     waterCurrent: 0,
     waterTarget: 2000,
     waterCupsFilled: 0,
 
-    // 体重数据
     todayWeight: null,
     weightLost: 0,
     showWeightInput: false,
     weightInput: '',
 
-    // 餐次小结
-    mealSummary: {
-      breakfast: 0,
-      lunch: 0,
-      dinner: 0,
-      snack: 0
-    }
+    // 运动
+    exerciseCalories: 0,
+    showExerciseInput: false,
+    exerciseDesc: '',
+    exerciseDuration: 30,
+    exerciseEstimate: 0,
+    exerciseLoading: false,
+
+    mealSummary: { breakfast: 0, lunch: 0, dinner: 0, snack: 0 }
   },
 
   // ==================== 生命周期 ====================
@@ -70,7 +72,10 @@ Page({
     const greeting = this.getGreeting();
 
     // 热量计算
-    const dailyTarget = goals ? goals.dailyTarget : 1500;
+    var dailyTarget = goals ? goals.dailyTarget : 1500;
+    var bmr = goals ? goals.bmr : 0;
+    var tdee = goals ? goals.tdee : 0;
+    var dailyDeficit = goals ? goals.dailyDeficit : 0;
     const mealSummary = storage.getMealCaloriesSummary(today);
     const consumedCalories = mealSummary.breakfast + mealSummary.lunch + mealSummary.dinner + mealSummary.snack;
     const remainingCalories = dailyTarget - consumedCalories;
@@ -83,9 +88,10 @@ Page({
 
     // 体重
     const todayWeight = record.weight || null;
+    var weightLost = this.calculateWeightLost(todayWeight);
 
-    // 计算减重：当前体重 vs 历史最低体重
-    const weightLost = this.calculateWeightLost(todayWeight);
+    // 运动
+    var exerciseCalories = storage.getExerciseCalories(today);
 
     this.setData({
       dateStr,
@@ -94,10 +100,14 @@ Page({
       dailyTarget,
       remainingCalories,
       progressDeg,
+      bmr: bmr,
+      tdee: tdee,
+      dailyDeficit: dailyDeficit,
       waterCurrent,
       waterCupsFilled,
       todayWeight,
       weightLost,
+      exerciseCalories: exerciseCalories,
       mealSummary
     });
   },
@@ -251,8 +261,67 @@ Page({
   // ==================== FAB 悬浮按钮 ====================
 
   onFabTap() {
-    wx.switchTab({
-      url: '/pages/diet/diet'
+    wx.switchTab({ url: '/pages/diet/diet' });
+  },
+
+  // ==================== 运动记录 ====================
+
+  onShowExerciseInput: function() {
+    this.setData({
+      showExerciseInput: true,
+      exerciseDesc: '',
+      exerciseDuration: 30,
+      exerciseEstimate: 0
     });
+  },
+
+  onHideExerciseInput: function() {
+    this.setData({ showExerciseInput: false });
+  },
+
+  onExerciseDescInput: function(e) {
+    this.setData({ exerciseDesc: e.detail.value, exerciseEstimate: 0 });
+  },
+
+  exerciseDurationUp: function() {
+    var d = this.data.exerciseDuration;
+    this.setData({ exerciseDuration: Math.min(d + 5, 180), exerciseEstimate: 0 });
+  },
+
+  exerciseDurationDown: function() {
+    var d = this.data.exerciseDuration;
+    this.setData({ exerciseDuration: Math.max(d - 5, 5), exerciseEstimate: 0 });
+  },
+
+  onEstimateExercise: function() {
+    var that = this;
+    var desc = this.data.exerciseDesc.trim();
+    if (!desc) return;
+
+    var weight = this.data.todayWeight || (app.globalData.userProfile ? app.globalData.userProfile.currentWeight : 65);
+    var fullDesc = desc + ' ' + this.data.exerciseDuration + '分钟';
+
+    this.setData({ exerciseLoading: true });
+    aiParser.estimateExerciseCalories(fullDesc, weight).then(function(cal) {
+      that.setData({ exerciseEstimate: cal, exerciseLoading: false });
+    }).catch(function() {
+      that.setData({ exerciseEstimate: 0, exerciseLoading: false });
+    });
+  },
+
+  onSaveExercise: function() {
+    var that = this;
+    var today = storage.getToday();
+    var exercise = {
+      name: this.data.exerciseDesc,
+      duration: this.data.exerciseDuration,
+      calories: this.data.exerciseEstimate
+    };
+    storage.addExercise(today, exercise);
+    this.setData({
+      showExerciseInput: false,
+      exerciseCalories: storage.getExerciseCalories(today)
+    });
+    wx.showToast({ title: '运动已记录 🎉', icon: 'none' });
   }
 });

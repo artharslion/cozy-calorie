@@ -1,0 +1,7 @@
+{
+  "name": "aiFoodParser",
+  "version": "1.0.0",
+  "description": "Cozy卡路里 AI 食物解析云函数",
+  "main": "index.js",
+  "dependencies": {}
+}

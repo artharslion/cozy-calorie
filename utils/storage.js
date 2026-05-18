@@ -151,22 +151,53 @@ function addWater(date, amount) {
 }
 
 function getWater(date) {
-  const record = getDayRecord(date);
+  var record = getDayRecord(date);
   return record.water || 0;
 }
 
 // ==================== 体重记录 ====================
 
 function setWeight(date, weight) {
-  const record = getDayRecord(date);
+  var record = getDayRecord(date);
   record.weight = weight;
   saveDayRecord(date, record);
   return record;
 }
 
 function getWeight(date) {
-  const record = getDayRecord(date);
+  var record = getDayRecord(date);
   return record.weight;
+}
+
+// ==================== 运动记录 ====================
+
+function addExercise(date, exercise) {
+  var record = getDayRecord(date);
+  if (!record.exercises) record.exercises = [];
+  exercise.id = 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  exercise.time = exercise.time || new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  record.exercises.push(exercise);
+  saveDayRecord(date, record);
+  return record;
+}
+
+function removeExercise(date, exerciseId) {
+  var record = getDayRecord(date);
+  if (!record.exercises) return record;
+  record.exercises = record.exercises.filter(function(e) { return e.id !== exerciseId; });
+  saveDayRecord(date, record);
+  return record;
+}
+
+function getExerciseCalories(date) {
+  var record = getDayRecord(date);
+  if (!record.exercises) return 0;
+  return record.exercises.reduce(function(s, e) { return s + (e.calories || 0); }, 0);
+}
+
+function getExercises(date) {
+  var record = getDayRecord(date);
+  return record.exercises || [];
 }
 
 // ==================== 历史记录 ====================
@@ -299,6 +330,10 @@ module.exports = {
   getMealCaloriesSummary,
   addWater,
   getWater,
+  addExercise,
+  removeExercise,
+  getExerciseCalories,
+  getExercises,
   setWeight,
   getWeight,
   getAllRecordDates,

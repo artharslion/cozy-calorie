@@ -1,6 +1,8 @@
 // Cozy卡路里 - 饮食记录页
-const storage = require('../../utils/storage.js');
-const calorie = require('../../utils/calorie.js');
+var storage = require('../../utils/storage.js');
+var calorie = require('../../utils/calorie.js');
+var aiParser = require('../../utils/ai-food-parser.js');
+var foodSearch = require('../../utils/food-search.js');
 
 // 餐次配置
 const MEAL_CONFIG = {
@@ -58,6 +60,7 @@ Page({
 
     // 搜索弹窗
     showSearchPopup: false,
+    searchMode: 'category',
     searchKeyword: '',
     searchResults: [],
     foodCategories: [],
@@ -69,6 +72,12 @@ Page({
     calculatedNutrition: null,
     currentMealType: 'lunch',
     currentMealLabel: '午餐',
+
+    // AI 识别
+    aiInput: '',
+    aiLoading: false,
+    aiFoods: [],
+    aiError: '',
 
     // 自定义食物输入
     showCustomInput: false,
@@ -297,6 +306,7 @@ Page({
 
     this.setData({
       showSearchPopup: true,
+      searchMode: 'category',
       searchKeyword: '',
       foodCategories: cats,
       activeCategory: cats[0] || '',
@@ -314,6 +324,10 @@ Page({
       showSearchPopup: false,
       selectedFood: null,
       searchKeyword: '',
+      aiInput: '',
+      aiFoods: [],
+      aiError: '',
+      aiLoading: false,
       foodCategories: [],
       activeCategory: '',
       categoryFoods: [],
@@ -387,9 +401,121 @@ Page({
     });
   },
 
-  selectFood(e) {
-    const food = e.currentTarget.dataset.food
-    const isFav = storage.isFavorite(food.foodCode)
+  // ==================== AI 自然语言识别 ====================
+
+  switchSearchMode: function(e) {
+    var mode = e.currentTarget.dataset.mode;
+    this.setData({
+      searchMode: mode,
+      aiInput: '',
+      aiFoods: [],
+      aiError: ''
+    });
+  },
+
+  onAiInput: function(e) {
+    this.setData({ aiInput: e.detail.value, aiError: '' });
+  },
+
+  submitAiParse: function() {
+    var that = this;
+    var input = this.data.aiInput.trim();
+    if (!input) return;
+
+    this.setData({ aiLoading: true, aiError: '', aiFoods: [] });
+
+    aiParser.parseFoodText(input, this.data.currentMealType)
+      .then(function(rawFoods) {
+        var db = foodSearch.loadFoodDatabase();
+        var matched = rawFoods.map(function(f) {
+          var match = that._matchFoodInDb(db, f.name);
+          // 优先用数据库精确值，匹配不到用 AI 估算值
+          var energyPer100 = match ? match.energyKCal : (f.energy || 0);
+          var proteinPer100 = match ? match.protein : (f.protein || 0);
+          var fatPer100 = match ? match.fat : (f.fat || 0);
+          var carbsPer100 = match ? match.CHO : (f.carbs || 0);
+          return {
+            name: f.name,
+            weight: f.weight,
+            meal: f.meal,
+            _displayName: f.name,
+            _emoji: that._getFoodEmoji(f.name),
+            _matched: !!match,
+            _foodCode: match ? match.foodCode : '',
+            _energy: Math.round(energyPer100 * f.weight / 100),
+            _energyPer100: energyPer100,
+            _protein: Math.round(proteinPer100 * f.weight / 100 * 10) / 10,
+            _fat: Math.round(fatPer100 * f.weight / 100 * 10) / 10,
+            _carbs: Math.round(carbsPer100 * f.weight / 100 * 10) / 10
+          };
+        });
+        that.setData({ aiFoods: matched, aiLoading: false });
+      })
+      .catch(function(err) {
+        that.setData({
+          aiLoading: false,
+          aiError: (err.message || 'AI识别失败')
+        });
+      });
+  },
+
+  _matchFoodInDb: function(db, name) {
+    if (!db || !db.length) return null;
+    // 精确匹配
+    for (var i = 0; i < db.length; i++) {
+      if (db[i].foodName === name) return db[i];
+    }
+    // 包含匹配
+    for (var j = 0; j < db.length; j++) {
+      if (db[j].foodName && db[j].foodName.indexOf(name) >= 0) return db[j];
+    }
+    // 反向包含匹配
+    for (var k = 0; k < db.length; k++) {
+      if (db[k].foodName && name.indexOf(db[k].foodName) >= 0) return db[k];
+    }
+    return null;
+  },
+
+  confirmAiFoods: function() {
+    var that = this;
+    var foods = this.data.aiFoods;
+    var date = this.data.currentDate;
+    var addedCount = 0;
+
+    foods.forEach(function(f) {
+      var foodItem = {
+        foodName: f.name,
+        foodCode: f._foodCode || '',
+        weight: f.weight,
+        energy: f._energy || 0,
+        protein: f._protein || 0,
+        fat: f._fat || 0,
+        carbs: f._carbs || 0,
+        mealType: that.data.currentMealType
+      };
+      storage.addFoodToDate(date, foodItem.mealType, foodItem);
+      addedCount++;
+    });
+
+    this._showToast('已添加 ' + addedCount + ' 种食物');
+    this.setData({ aiInput: '', aiFoods: [], aiError: '' });
+    this.closeSearchPopup();
+    this._loadDayData(date);
+  },
+
+  clearAiResult: function() {
+    this.setData({ aiInput: '', aiFoods: [], aiError: '' });
+  },
+
+  clearAiError: function() {
+    this.setData({ aiError: '' });
+  },
+
+  // ==================== 食物选择 ====================
+
+  selectFood: function(e) {
+    var food = e.currentTarget.dataset.food;
+    var isFav = storage.isFavorite(food.foodCode);
     this.setData({
       selectedFood: food,
       selectedFoodIsFav: isFav,

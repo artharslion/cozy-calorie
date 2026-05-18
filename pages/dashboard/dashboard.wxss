@@ -263,6 +263,33 @@
   background: var(--color-divider);
 }
 
+/* 代谢数据 */
+.calorie-meta {
+  display: flex;
+  justify-content: space-around;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--color-divider);
+  margin-top: 16rpx;
+}
+.meta-item {
+  text-align: center;
+}
+.meta-label {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  margin-bottom: 4rpx;
+}
+.meta-value {
+  display: block;
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.meta-deficit {
+  color: var(--color-primary);
+}
+
 /* ---- 每日行动网格 ---- */
 .daily-actions {
   margin: 16rpx 24rpx;
@@ -430,33 +457,33 @@
 /* ---- 体重输入浮层 ---- */
 .weight-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.45);
+  top: 0; left: 0; right: 0; bottom: 0;
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 999;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  transition: opacity 0.3s, visibility 0.3s;
 }
-
 .weight-overlay.show {
   opacity: 1;
   visibility: visible;
 }
-
+.weight-overlay-mask {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
 .weight-overlay-content {
-  width: 580rpx;
-  background: var(--color-card);
+  position: relative;
+  background: #FFFFFF;
   border-radius: var(--radius-xl);
-  padding: 48rpx 36rpx;
+  padding: 36rpx;
+  width: 600rpx;
+  max-width: 90vw;
+  z-index: 1;
   box-shadow: var(--shadow-lg);
-  transform: translateY(40rpx);
-  transition: transform 0.3s ease;
 }
 
 .weight-overlay.show .weight-overlay-content {
@@ -534,4 +561,63 @@
 
 .weight-overlay-confirm:active {
   transform: scale(0.96);
+}
+
+/* 运动输入 */
+.stepper-btn-sm {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: var(--color-card);
+  border: 2rpx solid var(--color-primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  color: var(--color-primary);
+  line-height: 1;
+}
+.stepper-btn-sm:active {
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+.stepper-number-sm {
+  font-size: 56rpx;
+  font-weight: 700;
+  color: var(--color-text);
+  min-width: 100rpx;
+  text-align: center;
+}
+.exercise-preview {
+  text-align: center;
+  padding: 16rpx;
+  margin: 12rpx 0;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius);
+  font-size: var(--font-md);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.exercise-btns {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+.exercise-btns .btn-primary { flex: 1; }
+.exercise-btns .btn-ghost {
+  background: var(--color-bg);
+  border-radius: var(--radius-full);
+  padding: 16rpx 24rpx;
+}
+
+.exercise-input {
+  height: 80rpx;
+  font-size: var(--font-lg);
+}
+
+.exercise-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40rpx;
 }

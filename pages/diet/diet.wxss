@@ -331,6 +331,18 @@
   gap: 16rpx;
 }
 
+.meal-toggle {
+  width: 0;
+  height: 0;
+  border-left: 10rpx solid transparent;
+  border-right: 10rpx solid transparent;
+  border-top: 12rpx solid #CCC;
+  transition: transform 0.25s;
+}
+.meal-toggle.toggled {
+  transform: rotate(180deg);
+}
+
 .meal-add-btn {
   width: 52rpx;
   height: 52rpx;
@@ -1186,20 +1198,23 @@
 .search-fs-header {
   display: flex;
   align-items: center;
-  gap: 16rpx;
+  justify-content: space-between;
   padding: 20rpx 24rpx;
   padding-top: calc(20rpx + env(safe-area-inset-top));
-  background: var(--color-bg);
-  border-bottom: 1rpx solid var(--color-divider);
   flex-shrink: 0;
 }
+.search-fs-title {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
 .search-fs-bar {
-  flex: 1;
   display: flex;
   align-items: center;
   background: #F3F4F6;
   border-radius: var(--radius-xl);
-  padding: 12rpx 20rpx;
+  padding: 10rpx 20rpx;
+  margin: 0 24rpx 12rpx;
 }
 .search-fs-icon { font-size: var(--font-md); margin-right: 12rpx; }
 .search-fs-input {
@@ -1222,6 +1237,12 @@
 
 /* 主体：侧边栏 + 内容 */
 .search-fs-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.search-fs-split {
   flex: 1;
   display: flex;
   overflow: hidden;
@@ -1443,4 +1464,220 @@
 }
 .ds-add-btn {
   width: 100%;
+}
+
+/* ==============================================
+   AI 识别模式
+   ============================================== */
+
+/* 模式切换 tabs */
+.search-mode-tabs {
+  display: flex;
+  margin: 0 24rpx 12rpx;
+  background: #F3F4F6;
+  border-radius: var(--radius-full);
+  padding: 6rpx;
+  flex-shrink: 0;
+}
+.search-mode-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-full);
+  transition: all 0.2s;
+}
+.mode-tab-active {
+  background: #FFFFFF;
+  color: var(--color-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+/* AI 主体区 */
+.search-ai-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16rpx 24rpx;
+  overflow-y: auto;
+}
+
+.ai-hint {
+  text-align: center;
+  padding: 60rpx 40rpx 40rpx;
+}
+.ai-hint-icon { font-size: 80rpx; display: block; margin-bottom: 20rpx; }
+.ai-hint-title { font-size: var(--font-lg); font-weight: 700; color: var(--color-text); display: block; margin-bottom: 12rpx; }
+.ai-hint-desc { font-size: var(--font-sm); color: var(--color-text-secondary); display: block; margin-bottom: 16rpx; }
+.ai-hint-example {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  background: var(--color-bg);
+  padding: 12rpx 20rpx;
+  border-radius: var(--radius);
+  display: inline-block;
+}
+
+.ai-loading {
+  text-align: center;
+  padding: 80rpx 40rpx;
+}
+.ai-loading-icon { font-size: 60rpx; display: block; margin-bottom: 16rpx; }
+.ai-loading-text { font-size: var(--font-md); color: var(--color-text-secondary); }
+
+.ai-error {
+  background: #FFF5F5;
+  border-radius: var(--radius);
+  padding: 20rpx;
+  margin-bottom: 16rpx;
+}
+.ai-error-text { font-size: var(--font-sm); color: #EF4444; white-space: pre-line; }
+
+/* AI 识别结果 */
+.ai-results {
+  flex: 1;
+  overflow-y: auto;
+}
+.ai-results-title {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  display: block;
+  margin-bottom: 12rpx;
+}
+.ai-result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 20rpx;
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  margin-bottom: 8rpx;
+}
+.ai-result-left {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+.ai-result-emoji { font-size: 36rpx; }
+.ai-result-info { }
+.ai-result-name {
+  font-size: var(--font-md);
+  color: var(--color-text);
+  font-weight: 500;
+  display: block;
+}
+.ai-result-meta {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+}
+.ai-result-right { text-align: right; }
+.ai-result-cal {
+  font-size: var(--font-md);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.ai-result-nomatch {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+}
+
+.ai-confirm-wrap {
+  display: flex;
+  gap: 16rpx;
+  padding: 20rpx 0;
+}
+.ai-confirm-wrap .btn-second {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-full);
+  padding: 18rpx 32rpx;
+  font-size: var(--font-sm);
+  border: none;
+}
+.ai-confirm-wrap .btn-primary {
+  flex: 1;
+  font-size: var(--font-md);
+  padding: 18rpx 0;
+}
+
+/* AI 输入区 */
+.ai-input-area {
+  flex-shrink: 0;
+  padding-top: 16rpx;
+}
+.ai-textarea {
+  width: 100%;
+  min-height: 160rpx;
+  background: #F3F4F6;
+  border-radius: var(--radius-lg);
+  padding: 20rpx;
+  font-size: var(--font-md);
+  color: var(--color-text);
+  box-sizing: border-box;
+  margin-bottom: 16rpx;
+}
+.ai-submit-btn {
+  width: 100%;
+  font-size: var(--font-lg);
+  padding: 22rpx 0;
+}
+
+/* AI 配置入口 */
+.ai-config-entry {
+  margin-top: 24rpx;
+  display: inline-block;
+  padding: 10rpx 28rpx;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+  font-size: var(--font-xs);
+}
+
+/* AI 配置弹窗 */
+.ai-config-body {
+  padding: 8rpx 0;
+}
+.ai-config-desc {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: 24rpx;
+  display: block;
+  line-height: 1.6;
+}
+.ai-provider-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+.ai-provider-item {
+  padding: 20rpx;
+  border-radius: var(--radius);
+  border: 2rpx solid var(--color-border);
+  background: var(--color-bg);
+}
+.ai-provider-item.provider-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.provider-name {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+  display: block;
+}
+.provider-desc {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  margin-top: 4rpx;
+  display: block;
+}
+.ai-config-hint {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  margin-top: 8rpx;
+}
+.ai-config-link {
+  color: var(--color-primary);
 }
