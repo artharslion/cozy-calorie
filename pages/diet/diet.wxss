@@ -1,0 +1,1446 @@
+/* === Cozy卡路里 - 饮食记录页 OtterLife治愈系 === */
+
+/* ===== 页面容器 ===== */
+.diet-page {
+  padding-bottom: 200rpx;
+}
+
+/* ===== 日期选择器 ===== */
+.date-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 32rpx;
+  background: var(--color-card);
+  margin: 16rpx 24rpx;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.date-arrow {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  transition: all 0.2s;
+}
+
+.date-arrow:active {
+  transform: scale(0.92);
+  background: var(--color-primary-light);
+}
+
+.date-arrow .arrow-icon {
+  font-size: 36rpx;
+  color: var(--color-primary);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.arrow-left {
+  /* default orientation */
+}
+
+.arrow-right {
+  display: inline-block;
+  transform: none;
+}
+
+.date-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.date-text {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.date-weekday {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+}
+
+/* ===== 热量环卡片 ===== */
+.calorie-card {
+  background: var(--color-card);
+  margin: 0 24rpx 20rpx;
+  border-radius: var(--radius-xl);
+  padding: 32rpx 28rpx;
+  box-shadow: var(--shadow);
+}
+
+.calorie-ring-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 28rpx;
+}
+
+.calorie-ring {
+  width: 280rpx;
+  height: 280rpx;
+  position: relative;
+  border-radius: 50%;
+}
+
+.ring-track {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #E8F5E9;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.ring-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: rotate(-90deg);
+  transition: background 0.5s ease;
+}
+
+.ring-inner {
+  position: absolute;
+  top: 28rpx;
+  left: 28rpx;
+  right: 28rpx;
+  bottom: 28rpx;
+  background: var(--color-card);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.ring-value {
+  font-size: 56rpx;
+  font-weight: 800;
+  color: var(--color-text);
+  line-height: 1.1;
+}
+
+.ring-unit {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  margin-top: 2rpx;
+}
+
+.ring-sub {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  margin-top: 4rpx;
+}
+
+/* ===== 营养素进度条 ===== */
+.nutrient-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.nutrient-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.nutrient-label {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  width: 120rpx;
+  flex-shrink: 0;
+}
+
+.nutrient-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.nutrient-dot-protein {
+  background: #22C55E;
+}
+
+.nutrient-dot-fat {
+  background: #F59E0B;
+}
+
+.nutrient-dot-carbs {
+  background: #3B82F6;
+}
+
+.nutrient-name {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.nutrient-bar-track {
+  flex: 1;
+  height: 16rpx;
+  background: #F3F4F6;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.nutrient-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.5s ease;
+  min-width: 0;
+}
+
+.nutrient-bar-protein {
+  background: linear-gradient(90deg, #4ADE80, #22C55E);
+}
+
+.nutrient-bar-fat {
+  background: linear-gradient(90deg, #FCD34D, #F59E0B);
+}
+
+.nutrient-bar-carbs {
+  background: linear-gradient(90deg, #60A5FA, #3B82F6);
+}
+
+.nutrient-val {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  width: 110rpx;
+  text-align: right;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+/* ===== 餐次列表 ===== */
+.meal-list {
+  padding: 0 24rpx;
+}
+
+.meal-section {
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  margin-bottom: 20rpx;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  border-left: 6rpx solid transparent;
+  transition: border-color 0.3s;
+}
+
+.meal-section-breakfast {
+  border-left-color: #22C55E;
+}
+
+.meal-section-lunch {
+  border-left-color: #F59E0B;
+}
+
+.meal-section-dinner {
+  border-left-color: #3B82F6;
+}
+
+.meal-section-snack {
+  border-left-color: #EC4899;
+}
+
+/* ===== 餐次头部 ===== */
+.meal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx;
+  transition: background 0.2s;
+}
+
+.meal-header:active {
+  background: var(--color-primary-soft);
+}
+
+.meal-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex: 1;
+}
+
+.meal-icon-wrap {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.meal-icon-breakfast {
+  background: linear-gradient(135deg, #DCFCE7, #BBF7D0);
+}
+
+.meal-icon-lunch {
+  background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+}
+
+.meal-icon-dinner {
+  background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+}
+
+.meal-icon-snack {
+  background: linear-gradient(135deg, #FCE7F3, #FBCFE8);
+}
+
+.meal-emoji {
+  font-size: 32rpx;
+}
+
+.meal-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.meal-name {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.meal-cal {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+}
+
+.meal-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.meal-add-btn {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: var(--radius-full);
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+  transition: all 0.2s;
+}
+
+.meal-add-btn:active {
+  transform: scale(0.9);
+}
+
+.add-icon {
+  color: #FFFFFF;
+  font-size: var(--font-lg);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.meal-toggle {
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s;
+}
+
+.meal-toggle .toggle-arrow {
+  font-size: var(--font-sm);
+  color: var(--color-text-light);
+  display: inline-block;
+  transform: rotate(90deg);
+  transition: transform 0.3s;
+}
+
+.meal-toggle-expanded .toggle-arrow {
+  transform: rotate(270deg);
+}
+
+/* ===== 餐次内容（可折叠） ===== */
+.meal-body {
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+}
+
+.meal-body-expanded {
+  max-height: 3000rpx;
+  opacity: 1;
+}
+
+.meal-body-collapsed {
+  max-height: 0;
+  opacity: 0;
+}
+
+/* ===== 食物卡片 ===== */
+.food-list {
+  padding: 0 24rpx 16rpx;
+}
+
+.food-card {
+  background: #FAFAFA;
+  border-radius: var(--radius);
+  margin-bottom: 12rpx;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+
+.food-card:active {
+  transform: scale(0.98);
+}
+
+.food-card-inner {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  gap: 16rpx;
+}
+
+.food-emoji-icon {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
+.food-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.food-name {
+  font-size: var(--font-base);
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.food-detail-text {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+}
+
+.food-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.food-energy {
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.food-fav-btn {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fav-icon {
+  font-size: var(--font-md);
+  color: var(--color-text-muted);
+  transition: all 0.3s;
+}
+
+.fav-active {
+  color: #F59E0B;
+}
+
+/* ===== 空状态 ===== */
+.meal-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32rpx 24rpx;
+}
+
+.meal-empty-icon {
+  font-size: 48rpx;
+  margin-bottom: 8rpx;
+}
+
+.meal-empty-text {
+  font-size: var(--font-sm);
+  color: var(--color-text-muted);
+}
+
+/* ===== FAB 悬浮按钮 ===== */
+.fab {
+  position: fixed;
+  right: 32rpx;
+  bottom: 120rpx;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  box-shadow: var(--shadow-fab);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  transition: all 0.2s;
+}
+
+.fab:active {
+  transform: scale(0.92);
+}
+
+.fab-icon {
+  font-size: 52rpx;
+  color: #FFFFFF;
+  font-weight: 300;
+  line-height: 1;
+}
+
+/* ===== 弹窗遮罩 ===== */
+.popup-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s;
+}
+
+.popup-mask-show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ===== 弹窗容器 ===== */
+.popup-container {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 300;
+  background: var(--color-card);
+  border-radius: 24rpx 24rpx 0 0;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.popup-container-show {
+  transform: translateY(0);
+}
+
+.popup-favorites {
+  max-height: 70vh;
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 32rpx 16rpx;
+  border-bottom: 1rpx solid var(--color-divider);
+  flex-shrink: 0;
+}
+
+.popup-title {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.popup-close {
+  width: 52rpx;
+  height: 52rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-md);
+  color: var(--color-text-light);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+}
+
+/* ===== 搜索输入 ===== */
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  margin: 16rpx 32rpx;
+  background: #FAFAFA;
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding: 12rpx 24rpx;
+  transition: border-color 0.2s;
+}
+
+.search-input-wrap:focus-within {
+  border-color: var(--color-primary);
+  background: #FFFFFF;
+}
+
+.search-icon {
+  font-size: var(--font-md);
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  font-size: var(--font-base);
+  color: var(--color-text);
+  height: 48rpx;
+}
+
+.search-clear {
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-sm);
+  color: var(--color-text-light);
+  background: var(--color-divider);
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+/* ===== 搜索结果 ===== */
+.search-results {
+  flex: 1;
+  max-height: 400rpx;
+  padding: 0 32rpx;
+}
+
+.search-result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 16rpx;
+  border-bottom: 1rpx solid var(--color-divider);
+  transition: background 0.2s;
+}
+
+.search-result-item:active {
+  background: var(--color-primary-soft);
+}
+
+.result-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.result-name {
+  font-size: var(--font-base);
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-category {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+}
+
+.result-energy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.result-cal {
+  font-size: var(--font-md);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.result-unit {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+}
+
+/* ===== 搜索空状态 ===== */
+.search-empty,
+.search-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx 32rpx;
+}
+
+.search-empty-icon,
+.search-hint-icon {
+  font-size: 64rpx;
+  margin-bottom: 16rpx;
+}
+
+.search-empty-text,
+.search-hint-text {
+  font-size: var(--font-sm);
+  color: var(--color-text-light);
+  text-align: center;
+}
+
+.search-custom-btn {
+  margin-top: 24rpx;
+  padding: 16rpx 40rpx;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  border-radius: var(--radius-full);
+  font-size: var(--font-sm);
+  font-weight: 600;
+}
+
+/* ===== 食物详情面板 ===== */
+.food-detail-panel {
+  padding: 20rpx 32rpx 32rpx;
+  border-top: 1rpx solid var(--color-divider);
+  background: #FAFAFA;
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.detail-name {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+  flex: 1;
+}
+
+.detail-fav-btn {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-xl);
+  color: var(--color-text-muted);
+}
+
+.detail-nutri-grid {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 24rpx;
+}
+
+.detail-nutri-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16rpx 8rpx;
+  background: var(--color-card);
+  border-radius: var(--radius);
+}
+
+.detail-nutri-val {
+  font-size: var(--font-md);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.detail-protein {
+  color: #22C55E;
+}
+
+.detail-fat {
+  color: #F59E0B;
+}
+
+.detail-carbs {
+  color: #3B82F6;
+}
+
+.detail-nutri-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  margin-top: 4rpx;
+}
+
+/* ===== 重量输入 ===== */
+.weight-input-section {
+  margin-bottom: 20rpx;
+}
+
+.weight-label {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 12rpx;
+}
+
+.weight-input-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.weight-preset-btns {
+  display: flex;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
+.weight-preset {
+  padding: 12rpx 20rpx;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-size: var(--font-xs);
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.weight-preset-active {
+  background: var(--gradient-primary);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+}
+
+.weight-custom-input {
+  display: flex;
+  align-items: center;
+  background: var(--color-card);
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 8rpx 16rpx;
+  flex: 1;
+}
+
+.weight-input {
+  flex: 1;
+  font-size: var(--font-base);
+  color: var(--color-text);
+  height: 48rpx;
+}
+
+.weight-unit {
+  font-size: var(--font-sm);
+  color: var(--color-text-light);
+  margin-left: 8rpx;
+}
+
+/* ===== 计算结果预览 ===== */
+.calc-preview {
+  background: var(--color-card);
+  border-radius: var(--radius);
+  padding: 16rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.calc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6rpx 0;
+}
+
+.calc-label {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+}
+
+.calc-value {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.calc-energy {
+  color: var(--color-primary);
+  font-size: var(--font-md);
+}
+
+/* ===== 添加确认按钮 ===== */
+.add-confirm-btn {
+  margin-top: 8rpx;
+  width: 100%;
+}
+
+/* ===== 自定义食物输入 ===== */
+.custom-input-panel {
+  padding: 20rpx 32rpx 32rpx;
+  border-top: 1rpx solid var(--color-divider);
+  background: #FAFAFA;
+}
+
+.custom-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.custom-title {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.custom-input-panel .form-group {
+  margin-bottom: 20rpx;
+}
+
+.custom-input-panel .form-label {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 8rpx;
+}
+
+/* ===== 收藏弹窗 ===== */
+.favorites-list {
+  flex: 1;
+  padding: 16rpx 32rpx;
+}
+
+.fav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 16rpx;
+  border-bottom: 1rpx solid var(--color-divider);
+  transition: background 0.2s;
+}
+
+.fav-item:active {
+  background: var(--color-primary-soft);
+}
+
+.fav-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.fav-name {
+  font-size: var(--font-base);
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fav-cal {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+}
+
+.fav-add-icon {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: var(--radius-full);
+  background: var(--gradient-primary);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-lg);
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.favorites-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx 32rpx;
+}
+
+.favorites-empty-icon {
+  font-size: 64rpx;
+  margin-bottom: 16rpx;
+}
+
+.favorites-empty-text {
+  font-size: var(--font-base);
+  color: var(--color-text-light);
+  margin-bottom: 8rpx;
+}
+
+.favorites-empty-hint {
+  font-size: var(--font-xs);
+  color: var(--color-text-muted);
+}
+
+/* ===== 删除确认弹窗 ===== */
+.delete-confirm-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delete-confirm-dialog {
+  width: 560rpx;
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  padding: 40rpx;
+  box-shadow: var(--shadow-lg);
+}
+
+.delete-confirm-title {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+  text-align: center;
+  margin-bottom: 16rpx;
+}
+
+.delete-confirm-msg {
+  font-size: var(--font-base);
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+
+.delete-confirm-btns {
+  display: flex;
+  gap: 16rpx;
+}
+
+.delete-confirm-btns .btn-ghost {
+  flex: 1;
+}
+
+.delete-btn-danger {
+  flex: 1;
+  background: var(--color-danger);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 20rpx 0;
+  font-size: var(--font-md);
+  font-weight: 600;
+  text-align: center;
+}
+
+.delete-btn-danger:active {
+  opacity: 0.85;
+}
+
+/* ===== Toast 提示 ===== */
+.toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.85);
+  color: #FFFFFF;
+  padding: 20rpx 40rpx;
+  border-radius: var(--radius);
+  font-size: var(--font-sm);
+  z-index: 500;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.toast-show {
+  opacity: 1;
+}
+
+/* ===== 重量输入弹窗（从收藏添加时） ===== */
+.weight-prompt-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.weight-prompt-dialog {
+  width: 600rpx;
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  padding: 40rpx;
+  box-shadow: var(--shadow-lg);
+}
+
+.weight-prompt-title {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+  text-align: center;
+  margin-bottom: 8rpx;
+}
+
+.weight-prompt-food {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+
+.weight-prompt-input-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 32rpx;
+}
+
+.weight-prompt-input-row .input-field {
+  flex: 1;
+}
+
+.weight-prompt-unit {
+  font-size: var(--font-md);
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.weight-prompt-btns {
+  display: flex;
+  gap: 16rpx;
+}
+
+.weight-prompt-btns .btn-ghost {
+  flex: 1;
+}
+
+.weight-prompt-btns .btn-primary {
+  flex: 1;
+}
+
+/* ==============================================
+   OtterLife 分类侧边栏搜索（新）
+   ============================================== */
+
+/* 全屏搜索层 */
+.search-fullscreen {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #FFFFFF;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.search-fs-show { transform: translateY(0); }
+
+/* 搜索头部 */
+.search-fs-header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 24rpx;
+  padding-top: calc(20rpx + env(safe-area-inset-top));
+  background: var(--color-bg);
+  border-bottom: 1rpx solid var(--color-divider);
+  flex-shrink: 0;
+}
+.search-fs-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: #F3F4F6;
+  border-radius: var(--radius-xl);
+  padding: 12rpx 20rpx;
+}
+.search-fs-icon { font-size: var(--font-md); margin-right: 12rpx; }
+.search-fs-input {
+  flex: 1;
+  font-size: var(--font-md);
+  color: var(--color-text);
+  background: transparent;
+}
+.search-fs-clear {
+  font-size: var(--font-sm);
+  color: var(--color-text-light);
+  padding: 4rpx 12rpx;
+}
+.search-fs-close {
+  font-size: var(--font-md);
+  color: var(--color-primary);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* 主体：侧边栏 + 内容 */
+.search-fs-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* 左侧分类栏 */
+.search-fs-sidebar {
+  width: 180rpx;
+  background: #F9FAFB;
+  flex-shrink: 0;
+}
+.sidebar-cat {
+  padding: 24rpx 20rpx;
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  position: relative;
+  text-align: center;
+}
+.sidebar-cat-active {
+  color: var(--color-primary);
+  font-weight: 600;
+  background: #FFFFFF;
+}
+.sidebar-cat-active::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 8rpx; bottom: 8rpx;
+  width: 6rpx;
+  background: var(--color-primary);
+  border-radius: 0 3rpx 3rpx 0;
+}
+
+/* 右侧食物列表 */
+.search-fs-content {
+  flex: 1;
+  background: #FFFFFF;
+  padding: 8rpx 0;
+}
+.food-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid var(--color-divider);
+}
+.food-item-row:active { background: #F9FAFB; }
+.food-item-left {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex: 1;
+  min-width: 0;
+}
+.food-item-emoji { font-size: 40rpx; flex-shrink: 0; }
+.food-item-info { min-width: 0; }
+.food-item-name {
+  font-size: var(--font-md);
+  color: var(--color-text);
+  font-weight: 500;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.food-item-cat {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+}
+.food-item-right { text-align: right; flex-shrink: 0; }
+.food-item-cal {
+  font-size: var(--font-md);
+  color: var(--color-primary);
+  font-weight: 600;
+  display: block;
+}
+.food-item-unit {
+  font-size: 20rpx;
+  color: var(--color-text-light);
+}
+
+/* 空态 & 提示 */
+.search-fs-empty {
+  padding: 80rpx 40rpx;
+  text-align: center;
+}
+.search-fs-empty-icon { font-size: 64rpx; display: block; margin-bottom: 16rpx; }
+.search-fs-empty-text {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: 24rpx;
+}
+.search-custom-btn {
+  display: inline-block;
+  padding: 14rpx 32rpx;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+  font-size: var(--font-sm);
+}
+.search-fs-hint {
+  padding: 100rpx 40rpx;
+  text-align: center;
+}
+.search-fs-hint-icon { font-size: 64rpx; display: block; margin-bottom: 16rpx; }
+.search-fs-hint-text { font-size: var(--font-sm); color: var(--color-text-light); }
+
+/* 食物详情底部面板 */
+.food-detail-sheet {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+  padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 10;
+}
+.detail-sheet-show { transform: translateY(0); }
+
+.detail-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+.detail-sheet-name {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+.detail-sheet-fav {
+  font-size: 40rpx;
+  color: #F59E0B;
+}
+
+.detail-sheet-nutri {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+.ds-nutri-item {
+  flex: 1;
+  text-align: center;
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  padding: 16rpx 8rpx;
+}
+.ds-nutri-val {
+  display: block;
+  font-size: var(--font-md);
+  font-weight: 700;
+  color: var(--color-text);
+}
+.ds-nutri-label {
+  display: block;
+  font-size: 20rpx;
+  color: var(--color-text-light);
+  margin-top: 4rpx;
+}
+.ds-protein .ds-nutri-val { color: var(--color-primary); }
+.ds-fat .ds-nutri-val { color: #F59E0B; }
+.ds-carbs .ds-nutri-val { color: #3B82F6; }
+
+.ds-weight-presets {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+.ds-preset {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  background: var(--color-bg);
+  border-radius: var(--radius-full);
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  border: 2rpx solid transparent;
+}
+.ds-preset-active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  font-weight: 600;
+}
+
+.ds-weight-custom {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+.ds-weight-custom .input-field {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  padding: 0 24rpx;
+  font-size: var(--font-lg);
+}
+.ds-weight-unit {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+}
+
+.ds-calc {
+  display: flex;
+  gap: 12rpx;
+  flex-wrap: wrap;
+  margin-bottom: 20rpx;
+}
+.ds-calc-item {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  background: var(--color-bg);
+  padding: 6rpx 16rpx;
+  border-radius: var(--radius-full);
+}
+.ds-add-btn {
+  width: 100%;
+}

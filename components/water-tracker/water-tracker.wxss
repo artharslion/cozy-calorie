@@ -1,0 +1,84 @@
+/* 饮水追踪组件 - OtterLife 绿色系 */
+.water-tracker { padding: 4rpx 0; }
+
+.water-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.water-title {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.water-amount {
+  font-size: var(--font-sm);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.water-glasses {
+  display: flex;
+  justify-content: space-between;
+  gap: 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.water-glass {
+  flex: 1;
+  aspect-ratio: 1;
+  background: var(--color-blue-light);
+  border-radius: 10rpx;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.water-glass.filled { background: #BFDBFE; }
+
+.glass-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, #3B82F6, #60A5FA);
+  border-radius: 0 0 10rpx 10rpx;
+  transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-label {
+  position: relative;
+  font-size: 18rpx;
+  color: var(--color-text-secondary);
+  padding-bottom: 8rpx;
+  z-index: 1;
+}
+
+.water-glass.filled .glass-label { color: #1D4ED8; font-weight: 600; }
+
+.water-actions { display: flex; gap: 16rpx; }
+
+.water-btn {
+  flex: 1;
+  padding: 14rpx 0;
+  font-size: var(--font-sm);
+  background: var(--color-blue-light);
+  color: #3B82F6;
+  border: none;
+  border-radius: var(--radius-full);
+  text-align: center;
+  font-weight: 500;
+}
+.water-btn:active { opacity: 0.7; }
+
+.water-btn-reset {
+  flex: 0.4;
+  background: transparent;
+  color: var(--color-text-light);
+  font-size: var(--font-xs);
+}

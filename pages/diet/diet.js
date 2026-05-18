@@ -1,0 +1,705 @@
+// Cozy卡路里 - 饮食记录页
+const storage = require('../../utils/storage.js');
+const calorie = require('../../utils/calorie.js');
+
+// 餐次配置
+const MEAL_CONFIG = {
+  breakfast: { name: '早餐', emoji: '🍳', type: 'breakfast' },
+  lunch:    { name: '午餐', emoji: '🍱', type: 'lunch' },
+  dinner:   { name: '晚餐', emoji: '🥘', type: 'dinner' },
+  snack:    { name: '加餐', emoji: '🍪', type: 'snack' }
+}
+
+// 食物emoji映射（常见食物类别）
+const FOOD_EMOJI_MAP = {
+  '米饭': '🍚', '面条': '🍜', '面包': '🍞', '馒头': '🥟',
+  '鸡蛋': '🥚', '牛奶': '🥛', '酸奶': '🥛', '豆浆': '🥛',
+  '苹果': '🍎', '香蕉': '🍌', '橙子': '🍊', '葡萄': '🍇',
+  '西瓜': '🍉', '草莓': '🍓', '桃子': '🍑', '梨': '🍐',
+  '鸡肉': '🍗', '牛肉': '🥩', '猪肉': '🥓', '鱼肉': '🐟',
+  '虾': '🦐', '豆腐': '🧈', '蔬菜': '🥬', '沙拉': '🥗',
+  '咖啡': '☕', '茶': '🍵', '果汁': '🧃', '可乐': '🥤',
+  '蛋糕': '🎂', '饼干': '🍪', '巧克力': '🍫', '冰淇淋': '🍦',
+  '火锅': '🍲', '饺子': '🥟', '包子': '🥟', '粥': '🥣',
+  '汉堡': '🍔', '披萨': '🍕', '三明治': '🥪', '寿司': '🍣',
+  '番茄': '🍅', '黄瓜': '🥒', '胡萝卜': '🥕', '玉米': '🌽',
+  '土豆': '🥔', '红薯': '🍠', '花生': '🥜', '核桃': '🌰'
+}
+
+const MEAL_ORDER = ['breakfast', 'lunch', 'dinner', 'snack']
+
+Page({
+  data: {
+    // 日期
+    currentDate: '',
+    todayDate: '',
+    displayDate: '',
+    displayWeekday: '',
+
+    // 餐次数据
+    mealSections: [],
+
+    // 统计
+    totalCalories: 0,
+    dailyTarget: 1800,
+    caloriePercent: 0,
+    calorieDeg: 0,
+
+    // 营养素统计
+    totalProtein: 0,
+    totalFat: 0,
+    totalCarbs: 0,
+    proteinTarget: 60,
+    fatTarget: 50,
+    carbsTarget: 200,
+    proteinPercent: 0,
+    fatPercent: 0,
+    carbsPercent: 0,
+
+    // 搜索弹窗
+    showSearchPopup: false,
+    searchKeyword: '',
+    searchResults: [],
+    foodCategories: [],
+    activeCategory: '',
+    categoryFoods: [],
+    selectedFood: null,
+    selectedFoodIsFav: false,
+    inputWeight: 100,
+    calculatedNutrition: null,
+    currentMealType: 'lunch',
+    currentMealLabel: '午餐',
+
+    // 自定义食物输入
+    showCustomInput: false,
+    customFoodName: '',
+    customFoodCalories: '',
+    customFoodWeight: '',
+
+    // 收藏弹窗
+    showFavoritesPopup: false,
+    favorites: [],
+
+    // 删除确认
+    showDeleteConfirm: false,
+    deleteTargetId: '',
+    deleteTargetType: '',
+
+    // 重量输入弹窗（从收藏添加）
+    showWeightPrompt: false,
+    weightPromptFood: null,
+    weightPromptValue: 100,
+
+    // Toast
+    toastMsg: '',
+    toastShow: false
+  },
+
+  // 长按计时器
+  _longPressTimer: null,
+
+  onLoad() {
+    const today = storage.getToday()
+    this.setData({
+      currentDate: today,
+      todayDate: today
+    })
+    this._loadDateDisplay(today)
+    this._loadDayData(today)
+    this._loadDailyTarget()
+  },
+
+  onShow() {
+    // 每次显示页面时刷新数据（可能从其他页面修改了）
+    this._loadDayData(this.data.currentDate)
+    this._loadDailyTarget()
+  },
+
+  // ==================== 日期导航 ====================
+
+  prevDate() {
+    const current = new Date(this.data.currentDate)
+    current.setDate(current.getDate() - 1)
+    const newDate = this._formatDate(current)
+    this._changeDate(newDate)
+  },
+
+  nextDate() {
+    const current = new Date(this.data.currentDate)
+    current.setDate(current.getDate() + 1)
+    const newDate = this._formatDate(current)
+    // 不允许超过今天
+    if (newDate > this.data.todayDate) return
+    this._changeDate(newDate)
+  },
+
+  onDatePickerChange(e) {
+    const selected = e.detail.value
+    if (selected > this.data.todayDate) {
+      this._showToast('不能选择未来的日期')
+      return
+    }
+    this._changeDate(selected)
+  },
+
+  _changeDate(dateStr) {
+    this.setData({ currentDate: dateStr })
+    this._loadDateDisplay(dateStr)
+    this._loadDayData(dateStr)
+  },
+
+  _loadDateDisplay(dateStr) {
+    const date = new Date(dateStr)
+    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+    const month = date.getMonth() + 1
+    const day = date.getDate()
+    const weekday = weekdays[date.getDay()]
+
+    let displayDate = `${month}月${day}日`
+    if (dateStr === this.data.todayDate) {
+      displayDate = '今天 ' + displayDate
+    }
+
+    this.setData({
+      displayDate,
+      displayWeekday: weekday
+    })
+  },
+
+  // ==================== 数据加载 ====================
+
+  _loadDayData(date) {
+    const record = storage.getDayRecord(date)
+    const mealSummary = storage.getMealCaloriesSummary(date)
+    const totalCal = storage.getDayTotalCalories(date)
+
+    // 计算营养素总量
+    let totalProtein = 0
+    let totalFat = 0
+    let totalCarbs = 0
+
+    const mealSections = MEAL_ORDER.map(type => {
+      const config = MEAL_CONFIG[type]
+      const foods = record.foods
+        .filter(f => f.mealType === type)
+        .map(f => {
+          totalProtein += (f.protein || 0)
+          totalFat += (f.fat || 0)
+          totalCarbs += (f.carbs || 0)
+
+          return {
+            ...f,
+            isFavorite: storage.isFavorite(f.foodCode || ''),
+            emoji: this._getFoodEmoji(f.foodName)
+          }
+        })
+
+      return {
+        ...config,
+        calories: mealSummary[type] || 0,
+        foods,
+        expanded: true
+      }
+    })
+
+    const target = this.data.dailyTarget || 1800
+    const percent = target > 0 ? Math.round((totalCal / target) * 100) : 0
+    const calorieDeg = target > 0 ? Math.min((totalCal / target) * 360, 360) : 0
+
+    // 营养素百分比
+    const proteinTarget = this.data.proteinTarget
+    const fatTarget = this.data.fatTarget
+    const carbsTarget = this.data.carbsTarget
+    const proteinPercent = proteinTarget > 0 ? Math.round((totalProtein / proteinTarget) * 100) : 0
+    const fatPercent = fatTarget > 0 ? Math.round((totalFat / fatTarget) * 100) : 0
+    const carbsPercent = carbsTarget > 0 ? Math.round((totalCarbs / carbsTarget) * 100) : 0
+
+    this.setData({
+      mealSections,
+      totalCalories: totalCal,
+      caloriePercent: percent,
+      calorieDeg,
+      totalProtein: Math.round(totalProtein * 10) / 10,
+      totalFat: Math.round(totalFat * 10) / 10,
+      totalCarbs: Math.round(totalCarbs * 10) / 10,
+      proteinPercent,
+      fatPercent,
+      carbsPercent
+    })
+  },
+
+  _loadDailyTarget() {
+    const goals = storage.getCalorieGoals()
+    if (goals && goals.dailyTarget) {
+      this.setData({ dailyTarget: goals.dailyTarget })
+    } else {
+      // 尝试从用户资料计算
+      const profile = storage.getUserProfile()
+      if (profile) {
+        const result = calorie.calculateAll(profile)
+        this.setData({ dailyTarget: result.dailyTarget })
+      }
+    }
+  },
+
+  // ==================== 食物emoji ====================
+
+  _getFoodEmoji(foodName) {
+    if (!foodName) return '🍽️'
+    for (const [key, emoji] of Object.entries(FOOD_EMOJI_MAP)) {
+      if (foodName.includes(key)) return emoji
+    }
+    return '🍽️'
+  },
+
+  // ==================== 餐次折叠 ====================
+
+  toggleMeal(e) {
+    const type = e.currentTarget.dataset.type
+    const sections = this.data.mealSections
+    const idx = sections.findIndex(s => s.type === type)
+    if (idx === -1) return
+
+    const key = `mealSections[${idx}].expanded`
+    this.setData({
+      [key]: !sections[idx].expanded
+    })
+  },
+
+  // ==================== 添加食物 ====================
+
+  openAddFood(e) {
+    var type = e.currentTarget.dataset.type;
+    var config = MEAL_CONFIG[type];
+    // 先设定餐次，再打开搜索（会自动加载分类）
+    this.setData({
+      currentMealType: type,
+      currentMealLabel: config.name
+    });
+    this._initSearchPopup();
+  },
+
+  // FAB按钮 - 快速添加
+  onFabAdd() {
+    this._initSearchPopup();
+  },
+
+  _initSearchPopup: function() {
+    var db = storage.getFoodDatabase();
+    var cats = [];
+    var seen = {};
+    for (var i = 0; i < db.length; i++) {
+      var cat = db[i].category || '其他';
+      if (!seen[cat]) { seen[cat] = true; cats.push(cat); }
+    }
+    cats.sort();
+    var foods = this._getFoodsByCat(db, cats[0] || '', '');
+
+    this.setData({
+      showSearchPopup: true,
+      searchKeyword: '',
+      foodCategories: cats,
+      activeCategory: cats[0] || '',
+      categoryFoods: foods,
+      selectedFood: null,
+      selectedFoodIsFav: false,
+      inputWeight: 100,
+      calculatedNutrition: null,
+      showCustomInput: false
+    });
+  },
+
+  closeSearchPopup() {
+    this.setData({
+      showSearchPopup: false,
+      selectedFood: null,
+      searchKeyword: '',
+      foodCategories: [],
+      activeCategory: '',
+      categoryFoods: [],
+      showCustomInput: false
+    })
+  },
+
+  // === OtterLife 分类侧边栏 ===
+
+  switchCategory: function(e) {
+    var cat = e.currentTarget.dataset.category;
+    var db = storage.getFoodDatabase();
+    var keyword = this.data.searchKeyword;
+    var foods = this._getFoodsByCat(db, cat, keyword);
+    this.setData({
+      activeCategory: cat,
+      categoryFoods: foods,
+      selectedFood: null
+    });
+  },
+
+  _getFoodsByCat: function(db, category, keyword) {
+    var result = [];
+    var limit = 50;
+    for (var i = 0; i < db.length && result.length < limit; i++) {
+      var food = db[i];
+      // 分类筛选
+      if (category && food.category !== category) continue;
+      // 关键词筛选
+      if (keyword && food.foodName && food.foodName.indexOf(keyword) === -1) continue;
+      // 分配 emoji
+      food._emoji = this._getFoodEmoji(food.foodName);
+      result.push(food);
+    }
+    return result;
+  },
+
+  _getFoodEmoji: function(name) {
+    if (!name) return '🍽️';
+    for (var key in FOOD_EMOJI_MAP) {
+      if (name.indexOf(key) !== -1) return FOOD_EMOJI_MAP[key];
+    }
+    // 按分类给默认emoji
+    return '🥘';
+  },
+
+  // ==================== 搜索食物 ====================
+
+  onSearchInput(e) {
+    var keyword = e.detail.value.trim();
+    var db = storage.getFoodDatabase();
+    var cat = keyword ? '' : this.data.activeCategory; // 搜索时显示全部分类结果
+    var foods = this._getFoodsByCat(db, cat, keyword);
+    this.setData({
+      searchKeyword: keyword,
+      activeCategory: keyword ? '' : this.data.activeCategory,
+      categoryFoods: foods,
+      selectedFood: null
+    });
+  },
+
+  clearSearch() {
+    var db = storage.getFoodDatabase();
+    var cat = this.data.foodCategories[0] || '';
+    var foods = this._getFoodsByCat(db, cat, '');
+    this.setData({
+      searchKeyword: '',
+      activeCategory: cat,
+      categoryFoods: foods,
+      selectedFood: null
+    });
+  },
+
+  selectFood(e) {
+    const food = e.currentTarget.dataset.food
+    const isFav = storage.isFavorite(food.foodCode)
+    this.setData({
+      selectedFood: food,
+      selectedFoodIsFav: isFav,
+      inputWeight: 100,
+      showCustomInput: false
+    })
+    this._calculateNutrition()
+  },
+
+  // ==================== 重量输入 ====================
+
+  onWeightInput(e) {
+    const weight = parseFloat(e.detail.value) || 0
+    this.setData({ inputWeight: weight })
+    this._calculateNutrition()
+  },
+
+  setWeightPreset(e) {
+    const weight = parseInt(e.currentTarget.dataset.weight)
+    this.setData({ inputWeight: weight })
+    this._calculateNutrition()
+  },
+
+  _calculateNutrition() {
+    const { selectedFood, inputWeight } = this.data
+    if (!selectedFood || !inputWeight || inputWeight <= 0) {
+      this.setData({ calculatedNutrition: null })
+      return
+    }
+
+    const nutrition = calorie.calculateFoodNutrition(selectedFood, inputWeight)
+    this.setData({ calculatedNutrition: nutrition })
+  },
+
+  // ==================== 确认添加 ====================
+
+  confirmAddFood() {
+    const { selectedFood, inputWeight, currentMealType, currentDate } = this.data
+    if (!selectedFood || !inputWeight || inputWeight <= 0) return
+
+    const nutrition = calorie.calculateFoodNutrition(selectedFood, inputWeight)
+
+    const foodItem = {
+      foodName: selectedFood.foodName,
+      foodCode: selectedFood.foodCode || '',
+      weight: inputWeight,
+      energy: nutrition.energy,
+      protein: nutrition.protein,
+      fat: nutrition.fat,
+      carbs: nutrition.carbs,
+      mealType: currentMealType
+    }
+
+    storage.addFoodToDate(currentDate, currentMealType, foodItem)
+    this._showToast(`已添加到${MEAL_CONFIG[currentMealType].name}`)
+    this.closeSearchPopup()
+    this._loadDayData(currentDate)
+  },
+
+  // ==================== 自定义食物输入 ====================
+
+  openCustomInput() {
+    this.setData({
+      showCustomInput: true,
+      selectedFood: null,
+      customFoodName: '',
+      customFoodCalories: '',
+      customFoodWeight: ''
+    })
+  },
+
+  closeCustomInput() {
+    this.setData({ showCustomInput: false })
+  },
+
+  onCustomNameInput(e) {
+    this.setData({ customFoodName: e.detail.value })
+  },
+
+  onCustomCalInput(e) {
+    this.setData({ customFoodCalories: e.detail.value })
+  },
+
+  onCustomWeightInput(e) {
+    this.setData({ customFoodWeight: e.detail.value })
+  },
+
+  confirmCustomFood() {
+    const { customFoodName, customFoodCalories, customFoodWeight, currentMealType, currentDate } = this.data
+    if (!customFoodName || !customFoodCalories) return
+
+    const weight = parseFloat(customFoodWeight) || 100
+    const energy = parseFloat(customFoodCalories) || 0
+
+    const foodItem = {
+      foodName: customFoodName,
+      foodCode: 'custom_' + Date.now(),
+      weight: weight,
+      energy: energy,
+      protein: 0,
+      fat: 0,
+      carbs: 0,
+      mealType: currentMealType
+    }
+
+    storage.addFoodToDate(currentDate, currentMealType, foodItem)
+    this._showToast(`已添加到${MEAL_CONFIG[currentMealType].name}`)
+    this.closeSearchPopup()
+    this._loadDayData(currentDate)
+  },
+
+  // ==================== 收藏 ====================
+
+  toggleFav(e) {
+    const food = e.currentTarget.dataset.food
+    if (!food || !food.foodCode) return
+
+    const isFav = storage.toggleFavorite({
+      foodCode: food.foodCode,
+      foodName: food.foodName,
+      energyKCal: food.energyKCal || food.energy || 0,
+      protein: food.protein || 0,
+      fat: food.fat || 0,
+      CHO: food.carbs || food.CHO || 0
+    })
+
+    this._showToast(isFav ? '已收藏' : '已取消收藏')
+    this._loadDayData(this.data.currentDate)
+  },
+
+  toggleSelectedFav() {
+    const { selectedFood } = this.data
+    if (!selectedFood) return
+
+    const isFav = storage.toggleFavorite({
+      foodCode: selectedFood.foodCode,
+      foodName: selectedFood.foodName,
+      energyKCal: selectedFood.energyKCal,
+      protein: selectedFood.protein,
+      fat: selectedFood.fat,
+      CHO: selectedFood.CHO
+    })
+
+    this.setData({ selectedFoodIsFav: isFav })
+    this._showToast(isFav ? '已收藏' : '已取消收藏')
+  },
+
+  // ==================== 收藏弹窗 ====================
+
+  openFavoritesPopup() {
+    const favorites = storage.getFavorites()
+    this.setData({
+      showFavoritesPopup: true,
+      favorites
+    })
+  },
+
+  closeFavoritesPopup() {
+    this.setData({ showFavoritesPopup: false })
+  },
+
+  addFromFavorite(e) {
+    const food = e.currentTarget.dataset.food
+    this.setData({
+      showFavoritesPopup: false,
+      showWeightPrompt: true,
+      weightPromptFood: food,
+      weightPromptValue: 100
+    })
+  },
+
+  onWeightPromptInput(e) {
+    this.setData({ weightPromptValue: parseFloat(e.detail.value) || 0 })
+  },
+
+  confirmWeightPrompt() {
+    const { weightPromptFood, weightPromptValue, currentDate } = this.data
+    if (!weightPromptFood || !weightPromptValue || weightPromptValue <= 0) return
+
+    // 确定添加到哪个餐次 - 默认当前时间对应的餐次
+    const mealType = this._getCurrentMealType()
+
+    const nutrition = calorie.calculateFoodNutrition(weightPromptFood, weightPromptValue)
+
+    const foodItem = {
+      foodName: weightPromptFood.foodName,
+      foodCode: weightPromptFood.foodCode,
+      weight: weightPromptValue,
+      energy: nutrition.energy,
+      protein: nutrition.protein,
+      fat: nutrition.fat,
+      carbs: nutrition.carbs,
+      mealType: mealType
+    }
+
+    storage.addFoodToDate(currentDate, mealType, foodItem)
+    this._showToast(`已添加到${MEAL_CONFIG[mealType].name}`)
+    this.setData({ showWeightPrompt: false, weightPromptFood: null })
+    this._loadDayData(currentDate)
+  },
+
+  cancelWeightPrompt() {
+    this.setData({ showWeightPrompt: false, weightPromptFood: null })
+  },
+
+  // ==================== 删除食物 ====================
+
+  onFoodTouchStart() {
+    // 预留长按删除
+  },
+
+  onFoodTouchEnd() {
+    // 清除长按计时器
+    if (this._longPressTimer) {
+      clearTimeout(this._longPressTimer)
+      this._longPressTimer = null
+    }
+  },
+
+  onFoodLongPress(e) {
+    const { id, type } = e.currentTarget.dataset
+    this.setData({
+      showDeleteConfirm: true,
+      deleteTargetId: id,
+      deleteTargetType: type
+    })
+  },
+
+  confirmDelete() {
+    const { deleteTargetId, currentDate } = this.data
+    if (!deleteTargetId) return
+
+    storage.removeFoodFromDate(currentDate, deleteTargetId)
+    this._showToast('已删除')
+    this.setData({ showDeleteConfirm: false, deleteTargetId: '', deleteTargetType: '' })
+    this._loadDayData(currentDate)
+  },
+
+  cancelDelete() {
+    this.setData({
+      showDeleteConfirm: false,
+      deleteTargetId: '',
+      deleteTargetType: ''
+    })
+  },
+
+  // ==================== 复制昨天 ====================
+
+  copyYesterday() {
+    const { currentDate, todayDate } = this.data
+    const current = new Date(currentDate)
+    current.setDate(current.getDate() - 1)
+    const yesterday = this._formatDate(current)
+
+    // 检查昨天是否有记录
+    const yesterdayRecord = storage.getDayRecord(yesterday)
+    if (!yesterdayRecord.foods || yesterdayRecord.foods.length === 0) {
+      this._showToast('昨天没有饮食记录')
+      return
+    }
+
+    // 如果是今天，确认是否覆盖
+    if (currentDate === todayDate) {
+      const todayRecord = storage.getDayRecord(todayDate)
+      if (todayRecord.foods && todayRecord.foods.length > 0) {
+        wx.showModal({
+          title: '复制确认',
+          content: '今天已有记录，复制昨天的记录会追加到今天，是否继续？',
+          confirmText: '继续',
+          cancelText: '取消',
+          success: (res) => {
+            if (res.confirm) {
+              this._doCopyYesterday(yesterday, currentDate)
+            }
+          }
+        })
+        return
+      }
+    }
+
+    this._doCopyYesterday(yesterday, currentDate)
+  },
+
+  _doCopyYesterday(fromDate, toDate) {
+    storage.copyDayRecord(fromDate, toDate)
+    this._showToast('已复制昨天的记录')
+    this._loadDayData(toDate)
+  },
+
+  // ==================== 工具方法 ====================
+
+  _formatDate(date) {
+    const y = date.getFullYear()
+    const m = String(date.getMonth() + 1).padStart(2, '0')
+    const d = String(date.getDate()).padStart(2, '0')
+    return `${y}-${m}-${d}`
+  },
+
+  _getCurrentMealType() {
+    const hour = new Date().getHours()
+    if (hour >= 6 && hour < 10) return 'breakfast'
+    if (hour >= 11 && hour < 14) return 'lunch'
+    if (hour >= 17 && hour < 20) return 'dinner'
+    return 'snack'
+  },
+
+  _showToast(msg) {
+    this.setData({ toastMsg: msg, toastShow: true })
+    setTimeout(() => {
+      this.setData({ toastShow: false })
+    }, 1500)
+  }
+})

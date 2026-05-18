@@ -1,0 +1,369 @@
+/* === Cozy卡路里 - 趋势分析页样式 === */
+
+/* 页面容器 */
+.trends-page {
+  padding-bottom: 60rpx;
+}
+
+/* === 顶部摘要卡 === */
+.summary-card {
+  margin: 24rpx;
+  padding: 36rpx 32rpx 28rpx;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #FFFFFF 0%, #E8F5E9 50%, #C8E6C9 100%);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.summary-card::before {
+  content: '';
+  position: absolute;
+  top: -40rpx;
+  right: -40rpx;
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.summary-card::after {
+  content: '';
+  position: absolute;
+  bottom: -30rpx;
+  left: -20rpx;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: rgba(22, 163, 74, 0.12);
+}
+
+.summary-weight-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.summary-weight-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-weight-label {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: 4rpx;
+}
+
+.summary-weight-value-wrap {
+  display: flex;
+  align-items: baseline;
+}
+
+.summary-weight-value {
+  font-size: 72rpx;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.1;
+}
+
+.summary-weight-unit {
+  font-size: var(--font-lg);
+  color: var(--color-text-secondary);
+  margin-left: 8rpx;
+  font-weight: 500;
+}
+
+.summary-weight-delta {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 20rpx;
+  border-radius: var(--radius-full);
+  margin-top: 8rpx;
+}
+
+.delta-positive {
+  background: var(--color-green-soft);
+}
+
+.delta-zero {
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.summary-delta-emoji {
+  font-size: var(--font-lg);
+  margin-right: 8rpx;
+}
+
+.summary-delta-text {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.summary-target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 20rpx;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: var(--radius);
+  position: relative;
+  z-index: 1;
+}
+
+.summary-target-label {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+}
+
+.summary-target-value {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* === 体重趋势图 === */
+.chart-card {
+  margin: 16rpx 24rpx;
+  padding: 28rpx 24rpx 20rpx;
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.chart-title {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.chart-subtitle {
+  font-size: var(--font-xs);
+  color: #16A34A;
+  background: rgba(34, 197, 94, 0.1);
+  padding: 6rpx 16rpx;
+  border-radius: var(--radius-full);
+}
+
+.chart-container {
+  width: 100%;
+  position: relative;
+}
+
+.weight-chart-canvas {
+  width: 686rpx;
+  height: 400rpx;
+  display: block;
+}
+
+.chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 40rpx;
+}
+
+.chart-empty-icon {
+  font-size: 64rpx;
+  margin-bottom: 16rpx;
+}
+
+.chart-empty-text {
+  font-size: var(--font-sm);
+  color: var(--color-text-light);
+}
+
+/* === 统计迷你卡 === */
+.stats-row {
+  display: flex;
+  gap: 16rpx;
+  margin: 16rpx 24rpx;
+}
+
+.stat-mini-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24rpx 12rpx;
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease;
+}
+
+.stat-mini-card:active {
+  transform: scale(0.97);
+}
+
+.stat-mini-emoji {
+  font-size: 36rpx;
+  margin-bottom: 8rpx;
+}
+
+.stat-mini-value {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.2;
+}
+
+.stat-mini-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  margin-top: 4rpx;
+}
+
+/* === 历史记录 === */
+.history-section {
+  margin: 16rpx 24rpx;
+}
+
+.history-header {
+  margin-bottom: 16rpx;
+}
+
+.history-title {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx 40rpx;
+}
+
+.history-empty-icon {
+  font-size: 64rpx;
+  margin-bottom: 16rpx;
+}
+
+.history-empty-text {
+  font-size: var(--font-sm);
+  color: var(--color-text-light);
+}
+
+.history-card {
+  display: flex;
+  align-items: center;
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  padding: 24rpx 28rpx;
+  margin-bottom: 12rpx;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.history-card:active {
+  transform: scale(0.98);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.history-card-alt {
+  background: #FFFFFF;
+}
+
+.history-card-left {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 120rpx;
+}
+
+.history-card-date {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+
+.history-card-weekday {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+}
+
+.history-card-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.history-card-weight {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: #22C55E;
+}
+
+.history-card-weight-empty {
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-size: var(--font-sm);
+}
+
+.history-card-right {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 140rpx;
+}
+
+.history-card-cal-row {
+  display: flex;
+  align-items: baseline;
+}
+
+.history-card-cal {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.history-card-cal-unit {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  margin-left: 4rpx;
+}
+
+.history-card-water-row {
+  display: flex;
+  align-items: center;
+  margin-top: 4rpx;
+}
+
+.history-card-water-icon {
+  font-size: var(--font-xs);
+  margin-right: 4rpx;
+}
+
+.history-card-water {
+  font-size: var(--font-xs);
+  color: var(--color-blue);
+  font-weight: 500;
+}
+
+.history-card-arrow {
+  font-size: var(--font-lg);
+  color: var(--color-text-muted);
+  margin-left: 12rpx;
+}
+
+/* === 底部鼓励 === */
+.footer-encouragement {
+  text-align: center;
+  font-size: var(--font-sm);
+  color: var(--color-text-light);
+  padding: 40rpx 24rpx 20rpx;
+}

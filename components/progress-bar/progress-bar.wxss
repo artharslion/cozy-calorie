@@ -1,0 +1,86 @@
+/* 热量进度条组件 - OtterLife 绿色系 */
+.calorie-progress {
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+  padding: 16rpx 0;
+}
+
+.progress-ring-container { flex-shrink: 0; }
+
+.progress-ring {
+  width: 180rpx;
+  height: 180rpx;
+  position: relative;
+  border-radius: 50%;
+}
+
+.ring-bg {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--color-border);
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.ring-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: rotate(-90deg);
+}
+
+.ring-center {
+  position: absolute;
+  top: 20rpx; left: 20rpx;
+  right: 20rpx; bottom: 20rpx;
+  background: var(--color-card);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.ring-label {
+  font-size: 20rpx;
+  color: var(--color-text-light);
+  margin-bottom: 2rpx;
+}
+
+.ring-value {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.2;
+}
+
+.ring-unit {
+  font-size: 20rpx;
+  color: var(--color-text-light);
+}
+
+.progress-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.info-label { font-size: var(--font-sm); color: var(--color-text-secondary); }
+.info-value { font-size: var(--font-md); font-weight: 600; color: var(--color-text); }
+
+.text-green  { color: var(--color-success) !important; }
+.text-danger { color: var(--color-danger)  !important; }

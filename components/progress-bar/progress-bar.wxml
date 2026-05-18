@@ -1,0 +1,29 @@
+<!-- 热量进度条组件 -->
+<view class="calorie-progress">
+  <view class="progress-ring-container">
+    <view class="progress-ring">
+      <view class="ring-bg"></view>
+      <view class="ring-fill" style="background: conic-gradient({{ringColor}} {{progressDeg}}deg, #E5E7EB {{progressDeg}}deg 360deg);"></view>
+      <view class="ring-center">
+        <text class="ring-label">已摄入</text>
+        <text class="ring-value">{{consumed}}</text>
+        <text class="ring-unit">kcal</text>
+      </view>
+    </view>
+  </view>
+  <view class="progress-info">
+    <view class="info-row">
+      <text class="info-label">🎯 今日目标</text>
+      <text class="info-value">{{goal}} kcal</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label" wx:if="{{remaining >= 0}}">✨ 还可摄入</text>
+      <text class="info-label" wx:else>⚠️ 已超出</text>
+      <text class="info-value {{remaining >= 0 ? 'text-green' : 'text-danger'}}">{{remaining >= 0 ? remaining : -remaining}} kcal</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">📊 完成度</text>
+      <text class="info-value">{{percentage}}%</text>
+    </view>
+  </view>
+</view>

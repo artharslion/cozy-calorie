@@ -1,0 +1,101 @@
+/* 食物记录卡片 - OtterLife 绿色系 */
+.food-card {
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  padding: 20rpx;
+  margin-bottom: 10rpx;
+}
+
+.food-main {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.food-icon {
+  font-size: 40rpx;
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
+.food-info { flex: 1; min-width: 0; }
+
+.food-name {
+  font-size: var(--font-md);
+  color: var(--color-text);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.food-meta {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 4rpx;
+}
+
+.food-weight,
+.food-time {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+}
+
+.food-energy {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.energy-value {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.energy-unit {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  margin-left: 4rpx;
+}
+
+.food-nutrients {
+  display: flex;
+  gap: 10rpx;
+  margin-top: 10rpx;
+}
+
+.nutrient-tag {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: var(--radius-full);
+  font-weight: 500;
+}
+
+/* 蛋白-green, 脂肪-orange, 碳水-blue (OtterLife 截图的营养条配色) */
+.tag-protein { background: var(--color-primary-soft); color: var(--color-primary-dark); }
+.tag-fat     { background: var(--color-orange-light); color: #D97706; }
+.tag-carbs   { background: var(--color-blue-light);   color: #2563EB; }
+
+.food-delete {
+  position: absolute;
+  right: -120rpx;
+  top: 0;
+  bottom: 0;
+  width: 120rpx;
+  background: var(--color-danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: var(--font-sm);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  transition: right 0.3s ease;
+}
+
+.food-card.swiped .food-delete { right: 0; }

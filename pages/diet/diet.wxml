@@ -1,0 +1,327 @@
+<!-- Cozy卡路里 - 饮食记录页 (OtterLife风格) -->
+<view class="page-container diet-page">
+
+  <!-- 日期选择器 -->
+  <view class="date-bar">
+    <view class="date-arrow" bindtap="prevDate">
+      <text class="arrow-icon arrow-left">‹</text>
+    </view>
+    <picker mode="date" value="{{currentDate}}" start="2024-01-01" end="{{todayDate}}" bindchange="onDatePickerChange">
+      <view class="date-center">
+        <text class="date-text">{{displayDate}}</text>
+        <text class="date-weekday">{{displayWeekday}}</text>
+      </view>
+    </picker>
+    <view class="date-arrow" bindtap="nextDate">
+      <text class="arrow-icon arrow-right">›</text>
+    </view>
+  </view>
+
+  <!-- ====== 热量环 + 营养素 ====== -->
+  <view class="calorie-card">
+    <view class="calorie-ring-wrap">
+      <view class="calorie-ring">
+        <view class="ring-track"></view>
+        <view class="ring-fill" style="background: conic-gradient(#22C55E {{calorieDeg}}deg, #E8F5E9 {{calorieDeg}}deg 360deg);"></view>
+        <view class="ring-inner">
+          <text class="ring-value">{{totalCalories}}</text>
+          <text class="ring-unit">千卡</text>
+          <text class="ring-sub">/ {{dailyTarget}} 目标</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 三大营养素进度条 -->
+    <view class="nutrient-bars">
+      <view class="nutrient-row">
+        <view class="nutrient-label">
+          <text class="nutrient-dot nutrient-dot-protein"></text>
+          <text class="nutrient-name">蛋白质</text>
+        </view>
+        <view class="nutrient-bar-track">
+          <view class="nutrient-bar-fill nutrient-bar-protein" style="width: {{proteinPercent > 100 ? 100 : proteinPercent}}%"></view>
+        </view>
+        <text class="nutrient-val">{{totalProtein}}g/{{proteinTarget}}g</text>
+      </view>
+      <view class="nutrient-row">
+        <view class="nutrient-label">
+          <text class="nutrient-dot nutrient-dot-fat"></text>
+          <text class="nutrient-name">脂肪</text>
+        </view>
+        <view class="nutrient-bar-track">
+          <view class="nutrient-bar-fill nutrient-bar-fat" style="width: {{fatPercent > 100 ? 100 : fatPercent}}%"></view>
+        </view>
+        <text class="nutrient-val">{{totalFat}}g/{{fatTarget}}g</text>
+      </view>
+      <view class="nutrient-row">
+        <view class="nutrient-label">
+          <text class="nutrient-dot nutrient-dot-carbs"></text>
+          <text class="nutrient-name">碳水</text>
+        </view>
+        <view class="nutrient-bar-track">
+          <view class="nutrient-bar-fill nutrient-bar-carbs" style="width: {{carbsPercent > 100 ? 100 : carbsPercent}}%"></view>
+        </view>
+        <text class="nutrient-val">{{totalCarbs}}g/{{carbsTarget}}g</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ====== 餐次列表 ====== -->
+  <view class="meal-list">
+    <block wx:for="{{mealSections}}" wx:key="type">
+      <view class="meal-section meal-section-{{item.type}}">
+        <!-- 餐次头部 -->
+        <view class="meal-header" bindtap="toggleMeal" data-type="{{item.type}}">
+          <view class="meal-header-left">
+            <view class="meal-icon-wrap meal-icon-{{item.type}}">
+              <text class="meal-emoji">{{item.emoji}}</text>
+            </view>
+            <view class="meal-info">
+              <text class="meal-name">{{item.name}}</text>
+              <text class="meal-cal">{{item.calories}} kcal</text>
+            </view>
+          </view>
+          <view class="meal-header-right">
+            <view class="meal-add-btn" catchtap="openAddFood" data-type="{{item.type}}">
+              <text class="add-icon">+</text>
+            </view>
+            <view class="meal-toggle {{item.expanded ? 'meal-toggle-expanded' : ''}}">
+              <text class="toggle-arrow">{{item.expanded ? '▾' : '▸'}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 餐次内容（可折叠） -->
+        <view class="meal-body {{item.expanded ? 'meal-body-expanded' : 'meal-body-collapsed'}}">
+          <!-- 食物列表 -->
+          <block wx:if="{{item.foods.length > 0}}">
+            <view class="food-list">
+              <view class="food-card" wx:for="{{item.foods}}" wx:for-item="food" wx:key="id"
+                    bindtouchstart="onFoodTouchStart" bindtouchend="onFoodTouchEnd"
+                    bindlongpress="onFoodLongPress" data-id="{{food.id}}" data-type="{{item.type}}">
+                <view class="food-card-inner">
+                  <view class="food-emoji-icon">{{food.emoji || '🍽️'}}</view>
+                  <view class="food-main">
+                    <text class="food-name">{{food.foodName}}</text>
+                    <text class="food-detail-text">{{food.weight}}g</text>
+                  </view>
+                  <view class="food-right">
+                    <text class="food-energy">{{food.energy}} kcal</text>
+                    <view class="food-fav-btn" catchtap="toggleFav" data-food="{{food}}">
+                      <text class="fav-icon {{food.isFavorite ? 'fav-active' : ''}}">{{food.isFavorite ? '★' : '☆'}}</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </block>
+
+          <!-- 空状态 -->
+          <view class="meal-empty" wx:if="{{item.foods.length === 0}}">
+            <text class="meal-empty-icon">🍽️</text>
+            <text class="meal-empty-text">还没有记录哦，点击 + 添加</text>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- ====== FAB 添加按钮 ====== -->
+  <view class="fab" bindtap="onFabAdd">
+    <text class="fab-icon">+</text>
+  </view>
+
+  <!-- ========== 搜索食物弹窗 (OtterLife 分类侧边栏) ========== -->
+  <view class="popup-mask {{showSearchPopup ? 'popup-mask-show' : ''}}" bindtap="closeSearchPopup"></view>
+  <view class="search-fullscreen {{showSearchPopup ? 'search-fs-show' : ''}}">
+    <!-- 搜索栏 -->
+    <view class="search-fs-header">
+      <view class="search-fs-bar">
+        <text class="search-fs-icon">🔍</text>
+        <input class="search-fs-input" placeholder="搜索食物..." value="{{searchKeyword}}"
+               bindinput="onSearchInput" confirm-type="search" focus="{{showSearchPopup}}" />
+        <view class="search-fs-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">✕</view>
+      </view>
+      <view class="search-fs-close" bindtap="closeSearchPopup">取消</view>
+    </view>
+
+    <!-- 主体：分类侧边栏 + 食物列表 -->
+    <view class="search-fs-body">
+      <!-- 左侧分类 -->
+      <scroll-view class="search-fs-sidebar" scroll-y enhanced show-scrollbar="{{false}}">
+        <view class="sidebar-cat {{activeCategory === '' ? 'sidebar-cat-active' : ''}}"
+              bindtap="switchCategory" data-category="">
+          <text>全部</text>
+        </view>
+        <view class="sidebar-cat {{activeCategory === item ? 'sidebar-cat-active' : ''}}"
+              wx:for="{{foodCategories}}" wx:key="*this"
+              bindtap="switchCategory" data-category="{{item}}">
+          <text>{{item}}</text>
+        </view>
+      </scroll-view>
+
+      <!-- 右侧食物列表 -->
+      <scroll-view class="search-fs-content" scroll-y enhanced show-scrollbar="{{false}}">
+        <block wx:if="{{categoryFoods.length > 0}}">
+          <view class="food-item-row" wx:for="{{categoryFoods}}" wx:key="foodCode"
+                bindtap="selectFood" data-food="{{item}}">
+            <view class="food-item-left">
+              <text class="food-item-emoji">{{item._emoji || '🍽️'}}</text>
+              <view class="food-item-info">
+                <text class="food-item-name">{{item.foodName}}</text>
+                <text class="food-item-cat" wx:if="{{!activeCategory}}">{{item.category}}</text>
+              </view>
+            </view>
+            <view class="food-item-right">
+              <text class="food-item-cal">{{item.energyKCal}}</text>
+              <text class="food-item-unit">千卡/100g</text>
+            </view>
+          </view>
+        </block>
+
+        <!-- 空态 -->
+        <view class="search-fs-empty" wx:if="{{searchKeyword && categoryFoods.length === 0}}">
+          <text class="search-fs-empty-icon">🤔</text>
+          <text class="search-fs-empty-text">没有找到"{{searchKeyword}}"</text>
+          <view class="search-custom-btn" bindtap="openCustomInput">手动输入自定义食物</view>
+        </view>
+        <view class="search-fs-hint" wx:if="{{!searchKeyword && categoryFoods.length === 0}}">
+          <text class="search-fs-hint-icon">🥗</text>
+          <text class="search-fs-hint-text">选择分类浏览食物</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 食物详情 & 添加面板（选中食物后弹出） -->
+    <view class="food-detail-sheet {{selectedFood ? 'detail-sheet-show' : ''}}">
+      <view class="detail-sheet-header">
+        <text class="detail-sheet-name">{{selectedFood.foodName}}</text>
+        <view class="detail-sheet-fav" bindtap="toggleSelectedFav">
+          <text>{{selectedFoodIsFav ? '★' : '☆'}}</text>
+        </view>
+      </view>
+      <view class="detail-sheet-nutri">
+        <view class="ds-nutri-item">
+          <text class="ds-nutri-val">{{selectedFood.energyKCal}}</text>
+          <text class="ds-nutri-label">热量/100g</text>
+        </view>
+        <view class="ds-nutri-item ds-protein">
+          <text class="ds-nutri-val">{{selectedFood.protein}}g</text>
+          <text class="ds-nutri-label">蛋白质</text>
+        </view>
+        <view class="ds-nutri-item ds-fat">
+          <text class="ds-nutri-val">{{selectedFood.fat}}g</text>
+          <text class="ds-nutri-label">脂肪</text>
+        </view>
+        <view class="ds-nutri-item ds-carbs">
+          <text class="ds-nutri-val">{{selectedFood.CHO}}g</text>
+          <text class="ds-nutri-label">碳水</text>
+        </view>
+      </view>
+      <!-- 重量预设 -->
+      <view class="ds-weight-presets">
+        <view class="ds-preset {{inputWeight === 50 ? 'ds-preset-active' : ''}}" bindtap="setWeightPreset" data-weight="50">50g</view>
+        <view class="ds-preset {{inputWeight === 100 ? 'ds-preset-active' : ''}}" bindtap="setWeightPreset" data-weight="100">100g</view>
+        <view class="ds-preset {{inputWeight === 150 ? 'ds-preset-active' : ''}}" bindtap="setWeightPreset" data-weight="150">150g</view>
+        <view class="ds-preset {{inputWeight === 200 ? 'ds-preset-active' : ''}}" bindtap="setWeightPreset" data-weight="200">200g</view>
+      </view>
+      <view class="ds-weight-custom">
+        <input class="input-field" type="digit" placeholder="自定义重量" value="{{inputWeight}}" bindinput="onWeightInput" />
+        <text class="ds-weight-unit">g</text>
+      </view>
+      <!-- 计算结果 -->
+      <view class="ds-calc" wx:if="{{calculatedNutrition && inputWeight > 0}}">
+        <text class="ds-calc-item">🔥 {{calculatedNutrition.energy}}kcal</text>
+        <text class="ds-calc-item">💪 {{calculatedNutrition.protein}}g</text>
+        <text class="ds-calc-item">🥩 {{calculatedNutrition.fat}}g</text>
+        <text class="ds-calc-item">🍚 {{calculatedNutrition.carbs}}g</text>
+      </view>
+      <button class="btn-primary ds-add-btn" bindtap="confirmAddFood" disabled="{{!inputWeight || inputWeight <= 0}}">
+        添加到{{currentMealLabel}}
+      </button>
+    </view>
+  </view>
+
+  <!-- ========== 自定义食物（独立弹窗） ========== -->
+  <view class="popup-mask {{showCustomInput ? 'popup-mask-show' : ''}}" bindtap="closeCustomInput"></view>
+  <view class="popup-container {{showCustomInput ? 'popup-container-show' : ''}}">
+    <view class="popup-header">
+      <text class="popup-title">手动输入食物</text>
+      <view class="popup-close" bindtap="closeCustomInput">✕</view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">食物名称</view>
+      <input class="input-field" placeholder="如：自制炒饭" value="{{customFoodName}}" bindinput="onCustomNameInput" />
+    </view>
+    <view class="form-group">
+      <view class="form-label">热量 (kcal)</view>
+      <input class="input-field" type="digit" placeholder="整份热量" value="{{customFoodCalories}}" bindinput="onCustomCalInput" />
+    </view>
+    <view class="form-group">
+      <view class="form-label">重量 (g)（可选）</view>
+      <input class="input-field" type="digit" placeholder="默认100" value="{{customFoodWeight}}" bindinput="onCustomWeightInput" />
+    </view>
+    <button class="btn-primary add-confirm-btn" bindtap="confirmCustomFood" disabled="{{!customFoodName || !customFoodCalories}}">
+      添加到{{currentMealLabel}}
+    </button>
+  </view>
+
+  <!-- ========== 收藏弹窗 ========== -->
+  <view class="popup-mask {{showFavoritesPopup ? 'popup-mask-show' : ''}}" bindtap="closeFavoritesPopup"></view>
+  <view class="popup-container popup-favorites {{showFavoritesPopup ? 'popup-container-show' : ''}}">
+    <view class="popup-header">
+      <text class="popup-title">⭐ 我的收藏</text>
+      <view class="popup-close" bindtap="closeFavoritesPopup">✕</view>
+    </view>
+
+    <scroll-view class="favorites-list" scroll-y enhanced show-scrollbar="{{false}}">
+      <block wx:if="{{favorites.length > 0}}">
+        <view class="fav-item" wx:for="{{favorites}}" wx:key="foodCode"
+              bindtap="addFromFavorite" data-food="{{item}}">
+          <view class="fav-info">
+            <text class="fav-name">{{item.foodName}}</text>
+            <text class="fav-cal">{{item.energyKCal}} kcal/100g</text>
+          </view>
+          <view class="fav-add-icon">+</view>
+        </view>
+      </block>
+      <view class="favorites-empty" wx:if="{{favorites.length === 0}}">
+        <text class="favorites-empty-icon">⭐</text>
+        <text class="favorites-empty-text">还没有收藏的食物</text>
+        <text class="favorites-empty-hint">搜索食物时点击 ☆ 可以收藏哦</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ========== 删除确认弹窗 ========== -->
+  <view class="delete-confirm-mask" wx:if="{{showDeleteConfirm}}" bindtap="cancelDelete">
+    <view class="delete-confirm-dialog" catchtap="">
+      <view class="delete-confirm-title">删除确认</view>
+      <view class="delete-confirm-msg">确定要删除这条饮食记录吗？</view>
+      <view class="delete-confirm-btns">
+        <button class="btn-ghost" bindtap="cancelDelete">取消</button>
+        <button class="delete-btn-danger" bindtap="confirmDelete">删除</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ========== 重量输入弹窗（从收藏添加） ========== -->
+  <view class="weight-prompt-mask" wx:if="{{showWeightPrompt}}" bindtap="cancelWeightPrompt">
+    <view class="weight-prompt-dialog" catchtap="">
+      <view class="weight-prompt-title">添加收藏食物</view>
+      <view class="weight-prompt-food" wx:if="{{weightPromptFood}}">{{weightPromptFood.foodName}}</view>
+      <view class="weight-prompt-input-row">
+        <input class="input-field" type="digit" placeholder="输入重量" value="{{weightPromptValue}}" bindinput="onWeightPromptInput" />
+        <text class="weight-prompt-unit">g</text>
+      </view>
+      <view class="weight-prompt-btns">
+        <button class="btn-ghost" bindtap="cancelWeightPrompt">取消</button>
+        <button class="btn-primary" bindtap="confirmWeightPrompt" disabled="{{!weightPromptValue || weightPromptValue <= 0}}">确认添加</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ========== Toast 提示 ========== -->
+  <view class="toast {{toastShow ? 'toast-show' : ''}}">{{toastMsg}}</view>
+
+</view>

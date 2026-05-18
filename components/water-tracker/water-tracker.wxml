@@ -1,0 +1,23 @@
+<!-- 饮水追踪组件 -->
+<view class="water-tracker">
+  <view class="water-header">
+    <text class="water-title">💧 今日饮水</text>
+    <text class="water-amount">{{filled}} / {{total}} ml</text>
+  </view>
+  <view class="water-glasses">
+    <view 
+      wx:for="{{glasses}}" 
+      wx:key="index"
+      class="water-glass {{item.filled ? 'filled' : ''}}"
+      bindtap="onTapGlass"
+      data-index="{{index}}"
+    >
+      <view class="glass-fill" style="height: {{item.filled ? '100%' : '0%'}}"></view>
+      <text class="glass-label">{{item.label}}ml</text>
+    </view>
+  </view>
+  <view class="water-actions">
+    <button class="water-btn" bindtap="onAddWater">+ {{increment}}ml</button>
+    <button class="water-btn water-btn-reset" bindtap="onReset">重置</button>
+  </view>
+</view>

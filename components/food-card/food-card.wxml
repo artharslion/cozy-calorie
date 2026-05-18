@@ -1,0 +1,25 @@
+<!-- 食物记录卡片组件 -->
+<view class="food-card">
+  <view class="food-main">
+    <view class="food-icon">{{mealIcon}}</view>
+    <view class="food-info">
+      <view class="food-name">{{food.foodName}}</view>
+      <view class="food-meta">
+        <text class="food-weight">{{food.weight}}g</text>
+        <text class="food-time">{{food.time}}</text>
+      </view>
+    </view>
+    <view class="food-energy">
+      <text class="energy-value">{{food.energy}}</text>
+      <text class="energy-unit">kcal</text>
+    </view>
+  </view>
+  <view class="food-nutrients" wx:if="{{food.protein || food.fat || food.carbs}}">
+    <view class="nutrient-tag tag-protein" wx:if="{{food.protein}}">蛋白质 {{food.protein}}g</view>
+    <view class="nutrient-tag tag-fat" wx:if="{{food.fat}}">脂肪 {{food.fat}}g</view>
+    <view class="nutrient-tag tag-carbs" wx:if="{{food.carbs}}">碳水 {{food.carbs}}g</view>
+  </view>
+  <view class="food-delete" wx:if="{{showDelete}}" bindtap="onDelete">
+    <text>删除</text>
+  </view>
+</view>

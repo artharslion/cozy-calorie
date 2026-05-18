@@ -1,0 +1,187 @@
+<!-- OtterLife 治愈系今日看板 — OtterLife App 风格 -->
+<view class="page-container dashboard">
+
+  <!-- 顶部：体重状态横幅卡 -->
+  <view class="weight-banner">
+    <view class="weight-banner-content">
+      <view class="weight-banner-left">
+        <view class="weight-banner-date">{{dateStr}}</view>
+        <view class="weight-banner-greeting">{{greeting}}</view>
+        <view class="weight-banner-status" wx:if="{{weightLost > 0}}">
+          <view class="weight-lost-badge">
+            <text class="weight-lost-icon">↓</text>
+            <text class="weight-lost-text">已减重 {{weightLost}} kg</text>
+          </view>
+        </view>
+        <view class="weight-banner-status" wx:elif="{{todayWeight}}">
+          <view class="weight-current-badge">
+            <text class="weight-current-text">今日体重 {{todayWeight}} kg</text>
+          </view>
+        </view>
+        <view class="weight-banner-status" wx:else>
+          <view class="weight-log-prompt" bindtap="onShowWeightInput">记录体重，开始追踪 🎯</view>
+        </view>
+      </view>
+      <view class="weight-banner-otter">🦦</view>
+    </view>
+  </view>
+
+  <!-- 热量进度卡（主卡片） -->
+  <view class="card calorie-card">
+    <view class="calorie-card-header">
+      <text class="calorie-card-title">🔥 今日热量</text>
+      <text class="calorie-card-subtitle" wx:if="{{remainingCalories >= 0}}">还可摄入 {{remainingCalories}} kcal</text>
+      <text class="calorie-card-subtitle over" wx:else>已超出 {{-remainingCalories}} kcal</text>
+    </view>
+
+    <view class="progress-ring-wrap">
+      <!-- CSS-only conic-gradient circular progress — green gradient -->
+      <view class="progress-ring" style="background: conic-gradient(#22C55E 0deg {{progressDeg}}deg, #E5E7EB {{progressDeg}}deg 360deg);">
+        <view class="progress-ring-inner">
+          <view class="progress-value">{{consumedCalories}}</view>
+          <view class="progress-label">/ {{dailyTarget}} kcal</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="calorie-footer">
+      <view class="calorie-stat">
+        <text class="calorie-stat-value">{{consumedCalories}}</text>
+        <text class="calorie-stat-label">已摄入</text>
+      </view>
+      <view class="calorie-stat-divider"></view>
+      <view class="calorie-stat">
+        <text class="calorie-stat-value">{{dailyTarget}}</text>
+        <text class="calorie-stat-label">目标</text>
+      </view>
+      <view class="calorie-stat-divider"></view>
+      <view class="calorie-stat {{remainingCalories < 0 ? 'over' : ''}}">
+        <text class="calorie-stat-value">{{remainingCalories >= 0 ? remainingCalories : -remainingCalories}}</text>
+        <text class="calorie-stat-label">{{remainingCalories >= 0 ? '剩余' : '超出'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 每日行动网格 -->
+  <view class="daily-actions">
+    <view class="section-title">每日行动</view>
+    <view class="actions-grid">
+      <!-- 饮水 -->
+      <view class="action-card" bindtap="onAddWater">
+        <view class="action-icon-wrap action-icon-blue">
+          <text class="action-emoji">💧</text>
+        </view>
+        <view class="action-info">
+          <text class="action-name">饮水</text>
+          <text class="action-detail">{{waterCurrent}}/{{waterTarget}}ml</text>
+        </view>
+        <view class="action-progress-bar">
+          <view class="action-progress-fill action-progress-blue" style="width: {{waterCurrent / waterTarget * 100}}%"></view>
+        </view>
+      </view>
+
+      <!-- 体重 -->
+      <view class="action-card" bindtap="onShowWeightInput">
+        <view class="action-icon-wrap action-icon-green">
+          <text class="action-emoji">⚖️</text>
+        </view>
+        <view class="action-info">
+          <text class="action-name">体重</text>
+          <text class="action-detail">{{todayWeight ? todayWeight + ' kg' : '未记录'}}</text>
+        </view>
+        <view class="action-progress-bar" wx:if="{{todayWeight}}">
+          <view class="action-progress-fill action-progress-green" style="width: 80%"></view>
+        </view>
+      </view>
+
+      <!-- 早餐 -->
+      <view class="action-card" data-meal="breakfast" bindtap="onMealTap">
+        <view class="action-icon-wrap action-icon-orange">
+          <text class="action-emoji">🌅</text>
+        </view>
+        <view class="action-info">
+          <text class="action-name">早餐</text>
+          <text class="action-detail">{{mealSummary.breakfast}} kcal</text>
+        </view>
+        <view class="action-progress-bar" wx:if="{{mealSummary.breakfast > 0}}">
+          <view class="action-progress-fill action-progress-orange" style="width: {{mealSummary.breakfast / dailyTarget * 100 * 3}}%"></view>
+        </view>
+      </view>
+
+      <!-- 午餐 -->
+      <view class="action-card" data-meal="lunch" bindtap="onMealTap">
+        <view class="action-icon-wrap action-icon-amber">
+          <text class="action-emoji">☀️</text>
+        </view>
+        <view class="action-info">
+          <text class="action-name">午餐</text>
+          <text class="action-detail">{{mealSummary.lunch}} kcal</text>
+        </view>
+        <view class="action-progress-bar" wx:if="{{mealSummary.lunch > 0}}">
+          <view class="action-progress-fill action-progress-amber" style="width: {{mealSummary.lunch / dailyTarget * 100 * 3}}%"></view>
+        </view>
+      </view>
+
+      <!-- 晚餐 -->
+      <view class="action-card" data-meal="dinner" bindtap="onMealTap">
+        <view class="action-icon-wrap action-icon-purple">
+          <text class="action-emoji">🌙</text>
+        </view>
+        <view class="action-info">
+          <text class="action-name">晚餐</text>
+          <text class="action-detail">{{mealSummary.dinner}} kcal</text>
+        </view>
+        <view class="action-progress-bar" wx:if="{{mealSummary.dinner > 0}}">
+          <view class="action-progress-fill action-progress-purple" style="width: {{mealSummary.dinner / dailyTarget * 100 * 3}}%"></view>
+        </view>
+      </view>
+
+      <!-- 加餐 -->
+      <view class="action-card" data-meal="snack" bindtap="onMealTap">
+        <view class="action-icon-wrap action-icon-pink">
+          <text class="action-emoji">🍪</text>
+        </view>
+        <view class="action-info">
+          <text class="action-name">加餐</text>
+          <text class="action-detail">{{mealSummary.snack}} kcal</text>
+        </view>
+        <view class="action-progress-bar" wx:if="{{mealSummary.snack > 0}}">
+          <view class="action-progress-fill action-progress-pink" style="width: {{mealSummary.snack / dailyTarget * 100 * 3}}%"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部鼓励语 -->
+  <view class="footer-encouragement">
+    ✨ 每一口都值得被温柔记录
+  </view>
+
+</view>
+
+<!-- FAB 悬浮按钮 -->
+<view class="fab" bindtap="onFabTap">
+  <text class="fab-icon">+</text>
+</view>
+
+<!-- 体重输入浮层 -->
+<view class="weight-overlay {{showWeightInput ? 'show' : ''}}" bindtap="onHideWeightInput">
+  <view class="weight-overlay-content" catchtap="">
+    <view class="weight-overlay-title">🦦 记录今日体重</view>
+    <view class="weight-overlay-input-wrap">
+      <input
+        class="weight-overlay-input"
+        type="digit"
+        placeholder="请输入体重 (kg)"
+        value="{{weightInput}}"
+        bindinput="onWeightInput"
+        focus="{{showWeightInput}}"
+      />
+      <text class="weight-overlay-unit">kg</text>
+    </view>
+    <view class="weight-overlay-actions">
+      <view class="weight-overlay-cancel" bindtap="onHideWeightInput">取消</view>
+      <view class="weight-overlay-confirm" bindtap="onSaveWeight">保存</view>
+    </view>
+  </view>
+</view>
