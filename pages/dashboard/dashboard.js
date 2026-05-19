@@ -15,6 +15,7 @@ Page({
     bmr: 0,
     tdee: 0,
     dailyDeficit: 0,
+    effectiveDeficit: 0,
 
     waterCurrent: 0,
     waterTarget: 2000,
@@ -33,7 +34,10 @@ Page({
     exerciseEstimate: 0,
     exerciseLoading: false,
 
-    mealSummary: { breakfast: 0, lunch: 0, dinner: 0, snack: 0 }
+    mealSummary: { breakfast: 0, lunch: 0, dinner: 0, snack: 0 },
+
+    // tooltip
+    showTooltip: ''
   },
 
   // ==================== 生命周期 ====================
@@ -76,6 +80,8 @@ Page({
     var bmr = goals ? goals.bmr : 0;
     var tdee = goals ? goals.tdee : 0;
     var dailyDeficit = goals ? goals.dailyDeficit : 0;
+    // 有效缺口：受安全下限影响后的实际缺口
+    var effectiveDeficit = tdee - dailyTarget;
     const mealSummary = storage.getMealCaloriesSummary(today);
     const consumedCalories = mealSummary.breakfast + mealSummary.lunch + mealSummary.dinner + mealSummary.snack;
     const remainingCalories = dailyTarget - consumedCalories;
@@ -103,6 +109,7 @@ Page({
       bmr: bmr,
       tdee: tdee,
       dailyDeficit: dailyDeficit,
+      effectiveDeficit: effectiveDeficit,
       waterCurrent,
       waterCupsFilled,
       todayWeight,
@@ -323,5 +330,19 @@ Page({
       exerciseCalories: storage.getExerciseCalories(today)
     });
     wx.showToast({ title: '运动已记录 🎉', icon: 'none' });
+  },
+
+  // ==================== Tooltip ====================
+
+  onMetaTap: function(e) {
+    var key = e.currentTarget.dataset.key;
+    // 点同一个收起，点另一个切换
+    this.setData({
+      showTooltip: this.data.showTooltip === key ? '' : key
+    });
+  },
+
+  onTooltipMask: function() {
+    this.setData({ showTooltip: '' });
   }
 });

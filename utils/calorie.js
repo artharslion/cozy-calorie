@@ -96,7 +96,7 @@ function calculateDailyTarget(tdee, dailyDeficit, gender) {
  * @param {number}  profile.targetWeight - 目标体重 (kg)
  * @param {string}  profile.activityLevel - 'light' | 'moderate' | 'heavy'
  * @param {number}  profile.targetWeeks - 目标周数
- * @returns {Object} { bmr, tdee, dailyDeficit, dailyTarget, totalDeficit, weightLoss }
+ * @returns {Object} { bmr, tdee, dailyDeficit, effectiveDeficit, dailyTarget, totalDeficit, weightLoss }
  */
 function calculateAll(profile) {
   const { gender, age, height, currentWeight, targetWeight, activityLevel, targetWeeks } = profile;
@@ -106,6 +106,9 @@ function calculateAll(profile) {
   const dailyDeficit = calculateDailyDeficit(currentWeight, targetWeight, targetWeeks);
   const dailyTarget = calculateDailyTarget(tdee, dailyDeficit, gender);
   
+  // 有效缺口：实际每日目标与总消耗的差值（受安全下限影响后）
+  const effectiveDeficit = tdee - dailyTarget;
+
   const weightLoss = currentWeight - targetWeight;
   const totalDeficit = weightLoss * 7700;
 
@@ -113,10 +116,78 @@ function calculateAll(profile) {
     bmr,
     tdee,
     dailyDeficit,
+    effectiveDeficit,
     dailyTarget,
     totalDeficit,
     weightLoss: Math.round(weightLoss * 10) / 10
   };
+}
+
+// 减肥强度配置：每周减重速度 (kg)
+var INTENSITY_RATES = {
+  easy: 0.3,    // 轻松减肥 — 每周减 0.3kg
+  normal: 0.5,  // 正常减肥 — 每周减 0.5kg
+  hard: 0.75    // 高强度 — 每周减 0.75kg
+};
+
+/**
+ * 根据减肥强度推荐周数
+ * @param {number} currentWeight
+ * @param {number} targetWeight
+ * @param {string} intensity - 'easy' | 'normal' | 'hard'
+ * @returns {number} 推荐周数（上限 52 周）
+ */
+function recommendWeeks(currentWeight, targetWeight, intensity) {
+  var rate = INTENSITY_RATES[intensity] || 0.5;
+  var toLose = currentWeight - targetWeight;
+  if (toLose <= 0) return 4; // 不需要减重，给个最低值
+  var weeks = Math.round(toLose / rate);
+  return Math.min(Math.max(weeks, 1), 52);
+}
+
+/**
+ * 获取减肥强度描述
+ */
+function getIntensityLabel(intensity) {
+  var labels = {
+    easy: { name: '轻松减肥', rate: '~0.3 kg/周', desc: '温和减重，不易反弹' },
+    normal: { name: '正常减肥', rate: '~0.5 kg/周', desc: '稳步减重，效果明显' },
+    hard: { name: '高强度', rate: '~0.75 kg/周', desc: '快速减重，需较强自律' }
+  };
+  return labels[intensity] || labels.normal;
+}
+
+/**
+ * 检查每日目标是否触发安全下限，返回警告信息
+ * @returns {Object|null} { type: 'floor'|'aggressive', message, dailyDeficit, effectiveDeficit }
+ */
+function checkSafetyWarning(tdee, dailyDeficit, dailyTarget, gender, targetWeeks, weightLoss) {
+  var minCal = MIN_CALORIES[gender] || 1200;
+  var effectiveDeficit = tdee - dailyTarget;
+
+  // 安全下限警告
+  if (dailyTarget <= minCal) {
+    return {
+      type: 'floor',
+      dailyDeficit: dailyDeficit,
+      effectiveDeficit: effectiveDeficit,
+      dailyTarget: dailyTarget,
+      minCal: minCal,
+      message: '每日目标 ' + dailyTarget + ' kcal 已达到安全下限 (' + minCal + ' kcal)，实际缺口 ' + effectiveDeficit + ' kcal 小于理想缺口 ' + dailyDeficit + ' kcal。建议延长计划周数或降低目标体重。'
+    };
+  }
+
+  // 每周减重超过 1kg 警告（不健康）
+  var weeklyLoss = weightLoss / Math.max(targetWeeks, 1);
+  if (weeklyLoss > 1.0) {
+    return {
+      type: 'aggressive',
+      weeklyLoss: weeklyLoss,
+      message: '每周减重 ' + weeklyLoss.toFixed(1) + ' kg，速度偏快（建议 ≤1 kg/周）。过快的减重可能导致肌肉流失和代谢下降。建议延长计划周数。'
+    };
+  }
+
+  return null;
 }
 
 /**
@@ -183,6 +254,10 @@ module.exports = {
   calculateFoodNutrition,
   getActivityLabel,
   getActivityDescription,
+  recommendWeeks,
+  getIntensityLabel,
+  checkSafetyWarning,
+  INTENSITY_RATES,
   ACTIVITY_MULTIPLIERS,
   MIN_CALORIES
 };

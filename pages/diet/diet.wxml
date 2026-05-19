@@ -82,7 +82,6 @@
             </view>
           </view>
           <view class="meal-header-right">
-            <view class="meal-toggle {{item.expanded ? 'toggled' : ''}}"></view>
             <view class="meal-add-btn" catchtap="openAddFood" data-type="{{item.type}}">
               <text class="add-icon">+</text>
             </view>
@@ -205,7 +204,8 @@
 
     <!-- AI 识别模式 -->
     <view class="search-ai-body" wx:if="{{searchMode === 'ai'}}">
-      <view class="ai-hint" wx:if="{{aiFoods.length === 0 && !aiLoading}}">
+      <!-- 提示：无结果且未加载中 -->
+      <view class="ai-hint" wx:if="{{aiFoods.length === 0 && !aiLoading && !aiError}}">
         <text class="ai-hint-icon">🤖</text>
         <text class="ai-hint-title">AI 智能识别</text>
         <text class="ai-hint-desc">用自然语言描述你吃了什么</text>
@@ -221,10 +221,15 @@
         <text class="ai-error-text">{{aiError}}</text>
       </view>
 
-      <!-- AI 识别结果 -->
+      <!-- AI 识别结果（显示时隐藏输入区） -->
       <view class="ai-results" wx:if="{{aiFoods.length > 0}}">
-        <text class="ai-results-title">识别到 {{aiFoods.length}} 种食物：</text>
-        <view class="ai-result-item" wx:for="{{aiFoods}}" wx:key="index">
+        <text class="ai-results-title">
+          识别到 {{aiFoods.length}} 种食物
+          <text class="ai-results-hint">（点击可编辑）</text>
+        </text>
+        <view class="ai-result-item {{editingAiIndex === index ? 'ai-result-editing' : ''}}"
+              wx:for="{{aiFoods}}" wx:key="index"
+              bindtap="onAiItemTap" data-index="{{index}}">
           <view class="ai-result-left">
             <text class="ai-result-emoji">{{item._emoji || '🍽️'}}</text>
             <view class="ai-result-info">
@@ -234,8 +239,11 @@
           </view>
           <view class="ai-result-right">
             <text class="ai-result-cal">{{item._energy}} kcal</text>
-            <text class="ai-result-source" wx:if="{{item._matched}}">📚</text>
-            <text class="ai-result-source" wx:else>🤖</text>
+            <view class="ai-result-badges">
+              <text class="ai-result-source" wx:if="{{item._matched}}">📚</text>
+              <text class="ai-result-source" wx:else>🤖</text>
+              <text class="ai-result-edit-icon">✎</text>
+            </view>
           </view>
         </view>
 
@@ -243,10 +251,99 @@
           <button class="btn-second" bindtap="clearAiResult">重新输入</button>
           <button class="btn-primary" bindtap="confirmAiFoods">一键添加 {{aiFoods.length}} 种</button>
         </view>
+
+        <!-- AI 结果编辑面板 -->
+        <view class="ai-edit-sheet {{editingAiIndex >= 0 ? 'ai-edit-sheet-show' : ''}}">
+          <view class="ai-edit-header">
+            <text class="ai-edit-title">编辑食物</text>
+            <view class="ai-edit-close" bindtap="cancelEditAiItem">✕</view>
+          </view>
+
+          <block wx:if="{{editingAiItem}}">
+            <!-- 食物名称 -->
+            <view class="ai-edit-field">
+              <text class="ai-edit-label">食物名称</text>
+              <input class="input-field" value="{{editingAiItem._displayName}}"
+                     bindinput="onEditAiName" placeholder="食物名称" />
+            </view>
+
+            <!-- 重量预设 -->
+            <view class="ai-edit-field">
+              <text class="ai-edit-label">重量 (g)</text>
+              <view class="ds-weight-presets">
+                <view class="ds-preset {{editWeight === 50 ? 'ds-preset-active' : ''}}"
+                      bindtap="setEditWeightPreset" data-weight="50">50g</view>
+                <view class="ds-preset {{editWeight === 100 ? 'ds-preset-active' : ''}}"
+                      bindtap="setEditWeightPreset" data-weight="100">100g</view>
+                <view class="ds-preset {{editWeight === 150 ? 'ds-preset-active' : ''}}"
+                      bindtap="setEditWeightPreset" data-weight="150">150g</view>
+                <view class="ds-preset {{editWeight === 200 ? 'ds-preset-active' : ''}}"
+                      bindtap="setEditWeightPreset" data-weight="200">200g</view>
+              </view>
+              <view class="ds-weight-custom">
+                <input class="input-field" type="digit" value="{{editWeight}}"
+                       bindinput="onEditWeightInput" placeholder="自定义重量" />
+                <text class="ds-weight-unit">g</text>
+              </view>
+            </view>
+
+            <!-- 每100g营养 -->
+            <view class="ai-edit-field">
+              <text class="ai-edit-label">每100g营养（估算）</text>
+              <view class="ai-edit-nutri-grid">
+                <view class="ai-edit-nutri">
+                  <text class="ai-edit-nutri-label">🔥 热量</text>
+                  <view class="ai-edit-nutri-input-wrap">
+                    <input class="input-field ai-edit-nutri-input" type="digit"
+                           value="{{editEnergy}}" bindinput="onEditEnergyInput" />
+                    <text class="ai-edit-nutri-unit">kcal</text>
+                  </view>
+                </view>
+                <view class="ai-edit-nutri">
+                  <text class="ai-edit-nutri-label">💪 蛋白质</text>
+                  <view class="ai-edit-nutri-input-wrap">
+                    <input class="input-field ai-edit-nutri-input" type="digit"
+                           value="{{editProtein}}" bindinput="onEditProteinInput" />
+                    <text class="ai-edit-nutri-unit">g</text>
+                  </view>
+                </view>
+                <view class="ai-edit-nutri">
+                  <text class="ai-edit-nutri-label">🥩 脂肪</text>
+                  <view class="ai-edit-nutri-input-wrap">
+                    <input class="input-field ai-edit-nutri-input" type="digit"
+                           value="{{editFat}}" bindinput="onEditFatInput" />
+                    <text class="ai-edit-nutri-unit">g</text>
+                  </view>
+                </view>
+                <view class="ai-edit-nutri">
+                  <text class="ai-edit-nutri-label">🍚 碳水</text>
+                  <view class="ai-edit-nutri-input-wrap">
+                    <input class="input-field ai-edit-nutri-input" type="digit"
+                           value="{{editCarbs}}" bindinput="onEditCarbsInput" />
+                    <text class="ai-edit-nutri-unit">g</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+
+            <!-- 计算结果预览 -->
+            <view class="ds-calc" wx:if="{{editWeight > 0}}">
+              <text class="ds-calc-item">🔥 {{editCalcEnergy}}kcal</text>
+              <text class="ds-calc-item">💪 {{editCalcProtein}}g蛋白</text>
+              <text class="ds-calc-item">🥩 {{editCalcFat}}g脂肪</text>
+              <text class="ds-calc-item">🍚 {{editCalcCarbs}}g碳水</text>
+            </view>
+
+            <view class="ai-edit-btns">
+              <button class="btn-second" bindtap="cancelEditAiItem">取消</button>
+              <button class="btn-primary" bindtap="saveEditedAiItem">保存修改</button>
+            </view>
+          </block>
+        </view>
       </view>
 
-      <!-- AI 输入区 -->
-      <view class="ai-input-area" wx:if="{{!aiLoading}}">
+      <!-- AI 输入区（有结果时隐藏） -->
+      <view class="ai-input-area" wx:if="{{!aiLoading && aiFoods.length === 0}}">
         <textarea class="ai-textarea"
                   placeholder="描述你吃了什么，比如：午餐吃了半碗米饭、番茄炒蛋、一份红烧肉"
                   value="{{aiInput}}"

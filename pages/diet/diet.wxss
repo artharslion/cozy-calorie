@@ -1539,6 +1539,7 @@
 .ai-results {
   flex: 1;
   overflow-y: auto;
+  position: relative;
 }
 .ai-results-title {
   font-size: var(--font-sm);
@@ -1680,4 +1681,175 @@
 }
 .ai-config-link {
   color: var(--color-primary);
+}
+
+/* ==============================================
+   AI 结果编辑
+   ============================================== */
+
+/* 结果提示文字 */
+.ai-results-hint {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  font-weight: 400;
+}
+
+/* 结果项badges */
+.ai-result-badges {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.ai-result-edit-icon {
+  font-size: var(--font-sm);
+  color: var(--color-text-light);
+  padding: 0 4rpx;
+}
+
+.ai-result-editing {
+  background: #ECFDF5;
+  border: 2rpx solid var(--color-primary);
+  border-radius: var(--radius);
+}
+
+/* 编辑底部面板 */
+.ai-edit-sheet {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+  padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 10;
+}
+
+.ai-edit-sheet-show {
+  transform: translateY(0);
+}
+
+.ai-edit-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.ai-edit-title {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.ai-edit-close {
+  width: 52rpx;
+  height: 52rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-md);
+  color: var(--color-text-light);
+  background: var(--color-bg);
+  border-radius: var(--radius-full);
+}
+
+.ai-edit-field {
+  margin-bottom: 24rpx;
+}
+
+.ai-edit-field .input-field {
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: var(--font-md);
+  padding: 0 24rpx;
+  background: var(--color-bg);
+  border-radius: var(--radius);
+}
+
+.ai-edit-label {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+/* 营养编辑网格 */
+.ai-edit-nutri-grid {
+  display: flex;
+  gap: 12rpx;
+}
+
+.ai-edit-nutri {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ai-edit-nutri-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-light);
+  margin-bottom: 8rpx;
+}
+
+.ai-edit-nutri-input-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  padding: 8rpx 12rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ai-edit-nutri-input {
+  flex: 1;
+  text-align: center;
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+  height: 64rpx;
+  line-height: 64rpx;
+  background: transparent;
+  padding: 0 4rpx;
+}
+
+.ai-edit-nutri-unit {
+  font-size: 20rpx;
+  color: var(--color-text-light);
+  flex-shrink: 0;
+}
+
+/* 编辑按钮 */
+.ai-edit-btns {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.ai-edit-btns .btn-second {
+  flex: 1;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-full);
+  padding: 20rpx 0;
+  font-size: var(--font-md);
+  border: none;
+}
+
+.ai-edit-btns .btn-primary {
+  flex: 1;
+}
+
+/* 编辑面板内的重量输入 */
+.ai-edit-sheet .ds-weight-custom .input-field {
+  height: 80rpx;
+  line-height: 80rpx;
 }

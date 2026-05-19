@@ -63,19 +63,65 @@
 
     <!-- 代谢数据 -->
     <view class="calorie-meta">
-      <view class="meta-item">
-        <text class="meta-label">🔥 基础代谢</text>
+      <!-- 基础代谢 -->
+      <view class="meta-item {{showTooltip === 'bmr' ? 'meta-active' : ''}}"
+            bindtap="onMetaTap" data-key="bmr">
+        <view class="meta-label-row">
+          <text class="meta-label">🔥 基础代谢</text>
+          <text class="meta-info-dot">?</text>
+        </view>
         <text class="meta-value">{{bmr}} kcal</text>
+        <view class="meta-tooltip" wx:if="{{showTooltip === 'bmr'}}" catchtap="">
+          <text class="tooltip-title">基础代谢率 BMR</text>
+          <text class="tooltip-desc">Mifflin-St Jeor 公式</text>
+          <text class="tooltip-formula">男：10×体重 + 6.25×身高 - 5×年龄 + 5</text>
+          <text class="tooltip-formula">女：10×体重 + 6.25×身高 - 5×年龄 - 161</text>
+          <text class="tooltip-note">静息状态下维持生命所需的最低热量</text>
+        </view>
       </view>
-      <view class="meta-item">
-        <text class="meta-label">🏃 总消耗</text>
+
+      <!-- 总消耗 -->
+      <view class="meta-item {{showTooltip === 'tdee' ? 'meta-active' : ''}}"
+            bindtap="onMetaTap" data-key="tdee">
+        <view class="meta-label-row">
+          <text class="meta-label">🏃 总消耗</text>
+          <text class="meta-info-dot">?</text>
+        </view>
         <text class="meta-value">{{tdee}} kcal</text>
+        <view class="meta-tooltip" wx:if="{{showTooltip === 'tdee'}}" catchtap="">
+          <text class="tooltip-title">总日消耗 TDEE</text>
+          <text class="tooltip-desc">TDEE = BMR × 活动系数</text>
+          <text class="tooltip-formula">轻度活动(每周1-3天)：×1.375</text>
+          <text class="tooltip-formula">中度活动(每周3-5天)：×1.55</text>
+          <text class="tooltip-formula">重度活动(每周6-7天)：×1.725</text>
+          <text class="tooltip-note">包含日常活动与运动的总消耗</text>
+        </view>
       </view>
-      <view class="meta-item">
-        <text class="meta-label">⬇️ 每日缺口</text>
-        <text class="meta-value meta-deficit">{{dailyDeficit}} kcal</text>
+
+      <!-- 每日缺口 -->
+      <view class="meta-item {{showTooltip === 'deficit' ? 'meta-active' : ''}}"
+            bindtap="onMetaTap" data-key="deficit">
+        <view class="meta-label-row">
+          <text class="meta-label">⬇️ 每日缺口</text>
+          <text class="meta-info-dot">?</text>
+        </view>
+        <text class="meta-value meta-deficit">{{effectiveDeficit}} kcal</text>
+        <view class="meta-tooltip" wx:if="{{showTooltip === 'deficit'}}" catchtap="">
+          <text class="tooltip-title">每日热量缺口</text>
+          <text class="tooltip-desc">1kg体脂 ≈ 7,700 kcal</text>
+          <text class="tooltip-formula">理想缺口 = (当前体重 - 目标体重) × 7700 ÷ (周数 × 7)</text>
+          <text class="tooltip-note" wx:if="{{dailyDeficit !== effectiveDeficit}}">
+            理想缺口 {{dailyDeficit}} kcal 会使摄入低于安全下限，已自动调整为 {{effectiveDeficit}} kcal
+          </text>
+          <text class="tooltip-note" wx:else>
+            每日目标 = TDEE - 缺口，不低于安全下限（男1500/女1200kcal）
+          </text>
+        </view>
       </view>
     </view>
+
+    <!-- tooltip 背景遮罩 -->
+    <view class="meta-tooltip-mask" wx:if="{{showTooltip}}" bindtap="onTooltipMask"></view>
   </view>
 
   <!-- 每日行动网格 -->

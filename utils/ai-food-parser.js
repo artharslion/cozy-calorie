@@ -79,7 +79,11 @@ function parseFoodText(userInput, mealType) {
         }
         try {
           var content = res.data.choices[0].message.content;
+          // 去除 markdown 代码块标记
           content = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+          // 去除 JSON 中的注释（AI 有时会加 // 注释）
+          content = content.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+          content = content.trim();
           var foods = JSON.parse(content);
           if (!Array.isArray(foods)) throw new Error('格式错误');
           var result = foods.map(function(f) {
@@ -95,11 +99,14 @@ function parseFoodText(userInput, mealType) {
           }).filter(function(f) { return f.name && f.weight > 0; });
           resolve(result);
         } catch (e) {
-          // 尝试提取 JSON
+          // 尝试提取 JSON 数组（去除注释后解析）
           var match = content.match(/\[[\s\S]*\]/);
           if (match) {
-            try { resolve(JSON.parse(match[0])); return; } catch (e2) {}
+            var cleanJson = match[0].replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').trim();
+            try { resolve(JSON.parse(cleanJson)); return; } catch (e2) {}
           }
+
+          console.error('解析失败: ' + content)
           reject(new Error('解析失败: ' + content.substring(0, 100)));
         }
       },

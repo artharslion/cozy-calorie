@@ -101,7 +101,20 @@ Page({
 
     // Toast
     toastMsg: '',
-    toastShow: false
+    toastShow: false,
+
+    // AI 结果编辑
+    editingAiIndex: -1,
+    editingAiItem: null,
+    editWeight: 100,
+    editEnergy: 0,
+    editProtein: 0,
+    editFat: 0,
+    editCarbs: 0,
+    editCalcEnergy: 0,
+    editCalcProtein: 0,
+    editCalcFat: 0,
+    editCalcCarbs: 0
   },
 
   // 长按计时器
@@ -444,6 +457,9 @@ Page({
             _foodCode: match ? match.foodCode : '',
             _energy: Math.round(energyPer100 * f.weight / 100),
             _energyPer100: energyPer100,
+            _proteinPer100: proteinPer100,
+            _fatPer100: fatPer100,
+            _carbsPer100: carbsPer100,
             _protein: Math.round(proteinPer100 * f.weight / 100 * 10) / 10,
             _fat: Math.round(fatPer100 * f.weight / 100 * 10) / 10,
             _carbs: Math.round(carbsPer100 * f.weight / 100 * 10) / 10
@@ -484,7 +500,7 @@ Page({
 
     foods.forEach(function(f) {
       var foodItem = {
-        foodName: f.name,
+        foodName: f._displayName || f.name,
         foodCode: f._foodCode || '',
         weight: f.weight,
         energy: f._energy || 0,
@@ -495,6 +511,11 @@ Page({
       };
       storage.addFoodToDate(date, foodItem.mealType, foodItem);
       addedCount++;
+
+      // 如果食物不在数据库中，自动添加
+      if (!f._matched && f._displayName) {
+        that._addFoodToDatabase(f);
+      }
     });
 
     this._showToast('已添加 ' + addedCount + ' 种食物');
@@ -503,12 +524,180 @@ Page({
     this._loadDayData(date);
   },
 
+  /**
+   * 将 AI 识别的新食物添加到食物数据库
+   */
+  _addFoodToDatabase: function(aiFood) {
+    var db = storage.getFoodDatabase();
+    var name = aiFood._displayName || aiFood.name;
+
+    // 检查是否已存在（按名称精确匹配）
+    for (var i = 0; i < db.length; i++) {
+      if (db[i].foodName === name) return;  // 已存在，不重复添加
+    }
+
+    var newFood = {
+      foodCode: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      foodName: name,
+      category: 'AI识别',
+      edible: 100,
+      energyKCal: aiFood._energyPer100 || 0,
+      energyKJ: 0,
+      protein: aiFood._proteinPer100 || 0,
+      fat: aiFood._fatPer100 || 0,
+      CHO: aiFood._carbsPer100 || 0,
+      dietaryFiber: 0,
+      water: 0,
+      Ca: 0,
+      Fe: 0,
+      Zn: 0,
+      Na: 0,
+      remark: 'AI 识别添加'
+    };
+
+    db.push(newFood);
+    storage.saveFoodDatabase(db);
+  },
+
   clearAiResult: function() {
     this.setData({ aiInput: '', aiFoods: [], aiError: '' });
   },
 
   clearAiError: function() {
     this.setData({ aiError: '' });
+  },
+
+  // ==================== AI 结果编辑 ====================
+
+  onAiItemTap: function(e) {
+    var index = e.currentTarget.dataset.index;
+    var item = this.data.aiFoods[index];
+    if (!item) return;
+
+    // 关闭之前的编辑
+    if (this.data.editingAiIndex >= 0) {
+      var prevKey = 'aiFoods[' + this.data.editingAiIndex + ']';
+      var update = {};
+      update[prevKey] = this.data.editingAiItem;
+      this.setData(update);
+    }
+
+    // 打开编辑面板
+    this.setData({
+      editingAiIndex: index,
+      editingAiItem: item,
+      editWeight: item.weight,
+      editEnergy: item._energyPer100 || 0,
+      editProtein: item._proteinPer100 || 0,
+      editFat: item._fatPer100 || 0,
+      editCarbs: item._carbsPer100 || 0
+    });
+    this._recalcEditNutrition();
+  },
+
+  onEditAiName: function(e) {
+    var item = this.data.editingAiItem;
+    if (!item) return;
+    item._displayName = e.detail.value;
+    item.name = e.detail.value;
+    this.setData({ editingAiItem: item });
+  },
+
+  setEditWeightPreset: function(e) {
+    var w = parseInt(e.currentTarget.dataset.weight);
+    this.setData({ editWeight: w });
+    this._recalcEditNutrition();
+  },
+
+  onEditWeightInput: function(e) {
+    var w = parseFloat(e.detail.value) || 0;
+    this.setData({ editWeight: w });
+    this._recalcEditNutrition();
+  },
+
+  onEditEnergyInput: function(e) {
+    var v = parseFloat(e.detail.value) || 0;
+    this.setData({ editEnergy: v });
+    this._recalcEditNutrition();
+  },
+
+  onEditProteinInput: function(e) {
+    var v = parseFloat(e.detail.value) || 0;
+    this.setData({ editProtein: v });
+    this._recalcEditNutrition();
+  },
+
+  onEditFatInput: function(e) {
+    var v = parseFloat(e.detail.value) || 0;
+    this.setData({ editFat: v });
+    this._recalcEditNutrition();
+  },
+
+  onEditCarbsInput: function(e) {
+    var v = parseFloat(e.detail.value) || 0;
+    this.setData({ editCarbs: v });
+    this._recalcEditNutrition();
+  },
+
+  _recalcEditNutrition: function() {
+    var w = this.data.editWeight;
+    var energy = this.data.editEnergy;
+    var protein = this.data.editProtein;
+    var fat = this.data.editFat;
+    var carbs = this.data.editCarbs;
+
+    this.setData({
+      editCalcEnergy: Math.round(energy * w / 100),
+      editCalcProtein: Math.round(protein * w / 100 * 10) / 10,
+      editCalcFat: Math.round(fat * w / 100 * 10) / 10,
+      editCalcCarbs: Math.round(carbs * w / 100 * 10) / 10
+    });
+  },
+
+  saveEditedAiItem: function() {
+    var index = this.data.editingAiIndex;
+    if (index < 0) return;
+    var item = this.data.editingAiItem;
+    if (!item) return;
+
+    var w = this.data.editWeight;
+    var energyPer100 = this.data.editEnergy;
+    var proteinPer100 = this.data.editProtein;
+    var fatPer100 = this.data.editFat;
+    var carbsPer100 = this.data.editCarbs;
+
+    // 更新 item 的所有字段
+    item.name = item._displayName || item.name;
+    item.weight = w;
+    item._energyPer100 = energyPer100;
+    item._proteinPer100 = proteinPer100;
+    item._fatPer100 = fatPer100;
+    item._carbsPer100 = carbsPer100;
+    item._energy = Math.round(energyPer100 * w / 100);
+    item._protein = Math.round(proteinPer100 * w / 100 * 10) / 10;
+    item._fat = Math.round(fatPer100 * w / 100 * 10) / 10;
+    item._carbs = Math.round(carbsPer100 * w / 100 * 10) / 10;
+    // 重新匹配数据库（如果名称变了可能现在能匹配上）
+    var db = foodSearch.loadFoodDatabase();
+    var match = this._matchFoodInDb(db, item._displayName || item.name);
+    item._matched = !!match;
+    item._foodCode = match ? match.foodCode : '';
+    item._emoji = this._getFoodEmoji(item._displayName || item.name);
+
+    var key = 'aiFoods[' + index + ']';
+    var update = {};
+    update[key] = item;
+    update.editingAiIndex = -1;
+    update.editingAiItem = null;
+    this.setData(update);
+    this._showToast('已保存修改');
+  },
+
+  cancelEditAiItem: function() {
+    this.setData({
+      editingAiIndex: -1,
+      editingAiItem: null
+    });
   },
 
   // ==================== 食物选择 ====================

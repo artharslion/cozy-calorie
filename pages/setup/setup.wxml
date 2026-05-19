@@ -1,4 +1,4 @@
-<!-- Cozy卡路里 - 治愈系设置页 (可爱步进器版) -->
+<!-- Cozy卡路里 - 治愈系设置页 (4步版：性别→身体→目标强度→活动确认) -->
 <view class="page-container setup-page">
 
   <!-- 顶部装饰 -->
@@ -15,9 +15,11 @@
     <view class="step-dot {{currentStep >= 1 ? 'active' : ''}}"></view>
     <view class="step-line {{currentStep >= 2 ? 'active' : ''}}"></view>
     <view class="step-dot {{currentStep >= 2 ? 'active' : ''}}"></view>
+    <view class="step-line {{currentStep >= 3 ? 'active' : ''}}"></view>
+    <view class="step-dot {{currentStep >= 3 ? 'active' : ''}}"></view>
   </view>
 
-  <!-- Step 1: 性别选择 -->
+  <!-- ========== Step 1: 性别选择 ========== -->
   <view class="step-content {{currentStep === 0 ? 'step-visible' : 'step-hidden'}}">
     <view class="card step-card">
       <view class="step-title">你是？</view>
@@ -40,13 +42,12 @@
     </view>
   </view>
 
-  <!-- Step 2: 身体数据 (可爱步进器) -->
+  <!-- ========== Step 2: 身体数据 ========== -->
   <view class="step-content {{currentStep === 1 ? 'step-visible' : 'step-hidden'}}">
     <view class="card step-card">
       <view class="step-title">你的身体数据</view>
       <view class="step-desc">点一点，轻松设置 📐</view>
 
-      <!-- 年龄步进器 -->
       <view class="stepper-card">
         <view class="stepper-label">🎂 年龄</view>
         <view class="stepper-row">
@@ -59,7 +60,6 @@
         </view>
       </view>
 
-      <!-- 身高步进器 -->
       <view class="stepper-card">
         <view class="stepper-label">📏 身高</view>
         <view class="stepper-row">
@@ -72,18 +72,16 @@
         </view>
       </view>
 
-      <!-- 体重步进器 -->
       <view class="stepper-card">
         <view class="stepper-label">⚖️ 当前体重</view>
         <view class="stepper-row">
           <view class="stepper-btn stepper-minus" bindtap="stepDown" data-field="currentWeight">−</view>
           <view class="stepper-value">
-            <text class="stepper-number">{{currentWeight || 65}}.0</text>
+            <text class="stepper-number">{{currentWeight || 65}}.{{currentWeightDecimal === 0.5 ? '5' : '0'}}</text>
             <text class="stepper-unit">kg</text>
           </view>
           <view class="stepper-btn stepper-plus" bindtap="stepUp" data-field="currentWeight">+</view>
         </view>
-        <!-- 体重精确调节 -->
         <view class="stepper-fine">
           <text class="fine-btn {{currentWeightDecimal === 0 ? 'fine-active' : ''}}" bindtap="setDecimal" data-field="currentWeight" data-value="0">.0</text>
           <text class="fine-btn {{currentWeightDecimal === 0.5 ? 'fine-active' : ''}}" bindtap="setDecimal" data-field="currentWeight" data-value="0.5">.5</text>
@@ -97,19 +95,19 @@
     </view>
   </view>
 
-  <!-- Step 3: 目标设置 -->
+  <!-- ========== Step 3: 目标 & 减肥强度 ========== -->
   <view class="step-content {{currentStep === 2 ? 'step-visible' : 'step-hidden'}}">
     <view class="card step-card">
       <view class="step-title">设定你的目标</view>
       <view class="step-desc">慢慢来，每一步都算数 🌱</view>
 
-      <!-- 目标体重步进器 -->
+      <!-- 目标体重 -->
       <view class="stepper-card">
         <view class="stepper-label">🎯 目标体重</view>
         <view class="stepper-row">
           <view class="stepper-btn stepper-minus" bindtap="stepDown" data-field="targetWeight">−</view>
           <view class="stepper-value">
-            <text class="stepper-number">{{targetWeight || 55}}.0</text>
+            <text class="stepper-number">{{targetWeight || 55}}.{{targetWeightDecimal === 0.5 ? '5' : '0'}}</text>
             <text class="stepper-unit">kg</text>
           </view>
           <view class="stepper-btn stepper-plus" bindtap="stepUp" data-field="targetWeight">+</view>
@@ -119,6 +117,71 @@
           <text class="fine-btn {{targetWeightDecimal === 0.5 ? 'fine-active' : ''}}" bindtap="setDecimal" data-field="targetWeight" data-value="0.5">.5</text>
         </view>
       </view>
+
+      <!-- 减肥强度 -->
+      <view class="form-group">
+        <view class="form-label">🏋️ 减肥强度</view>
+        <view class="intensity-group">
+          <view class="intensity-btn {{dietIntensity === 'easy' ? 'intensity-active' : ''}}"
+                bindtap="selectIntensity" data-intensity="easy">
+            <text class="intensity-emoji">🪶</text>
+            <text class="intensity-name">轻松减肥</text>
+            <text class="intensity-rate">~0.3 kg/周</text>
+            <text class="intensity-desc">温和减重，不易反弹</text>
+          </view>
+          <view class="intensity-btn {{dietIntensity === 'normal' ? 'intensity-active' : ''}}"
+                bindtap="selectIntensity" data-intensity="normal">
+            <text class="intensity-emoji">🏃</text>
+            <text class="intensity-name">正常减肥</text>
+            <text class="intensity-rate">~0.5 kg/周</text>
+            <text class="intensity-desc">稳步减重，效果明显</text>
+          </view>
+          <view class="intensity-btn {{dietIntensity === 'hard' ? 'intensity-active' : ''}}"
+                bindtap="selectIntensity" data-intensity="hard">
+            <text class="intensity-emoji">🔥</text>
+            <text class="intensity-name">高强度</text>
+            <text class="intensity-rate">~0.75 kg/周</text>
+            <text class="intensity-desc">快速减重，需较强自律</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 自动计算结果 -->
+      <view class="calc-preview-card" wx:if="{{dietIntensity && weightToLose > 0}}">
+        <view class="calc-preview-title">📊 计划预览</view>
+        <view class="calc-preview-row">
+          <text class="calc-preview-label">需减重</text>
+          <text class="calc-preview-value">{{weightToLose}} kg</text>
+        </view>
+        <view class="calc-preview-row">
+          <text class="calc-preview-label">推荐周数</text>
+          <text class="calc-preview-value calc-preview-highlight">{{recommendedWeeks}} 周</text>
+        </view>
+        <view class="calc-preview-row">
+          <text class="calc-preview-label">每周减重</text>
+          <text class="calc-preview-value">~{{weeklyLossRate}} kg</text>
+        </view>
+        <view class="calc-preview-note">⏱️ {{estimatedTime}}</view>
+      </view>
+
+      <!-- 安全警告 -->
+      <view class="safety-warning" wx:if="{{safetyWarning}}">
+        <text class="safety-warning-icon">{{safetyWarning.type === 'floor' ? '⚠️' : '💡'}}</text>
+        <text class="safety-warning-text">{{safetyWarning.message}}</text>
+      </view>
+
+      <view class="btn-group-row">
+        <button class="btn-ghost" bindtap="prevStep">上一步</button>
+        <button class="btn-primary step-btn" bindtap="nextStep">下一步</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ========== Step 4: 活动强度 & 确认 ========== -->
+  <view class="step-content {{currentStep === 3 ? 'step-visible' : 'step-hidden'}}">
+    <view class="card step-card">
+      <view class="step-title">活动与确认</view>
+      <view class="step-desc">最后一步，看看你的计划 📋</view>
 
       <!-- 活动强度 -->
       <view class="form-group">
@@ -139,9 +202,9 @@
         </view>
       </view>
 
-      <!-- 计划周数步进器 -->
+      <!-- 计划周数（可覆盖） -->
       <view class="stepper-card">
-        <view class="stepper-label">📅 计划用时</view>
+        <view class="stepper-label">📅 计划用时（可调整）</view>
         <view class="stepper-row">
           <view class="stepper-btn stepper-minus" bindtap="stepDown" data-field="targetWeeks">−</view>
           <view class="stepper-value">
@@ -152,9 +215,40 @@
         </view>
       </view>
 
+      <!-- 热量预览 -->
+      <view class="calc-preview-card calc-preview-full" wx:if="{{preview}}">
+        <view class="calc-preview-title">🔥 热量摘要</view>
+        <view class="calc-preview-row">
+          <text class="calc-preview-label">基础代谢 BMR</text>
+          <text class="calc-preview-value">{{preview.bmr}} kcal</text>
+        </view>
+        <view class="calc-preview-row">
+          <text class="calc-preview-label">日常总消耗 TDEE</text>
+          <text class="calc-preview-value">{{preview.tdee}} kcal</text>
+        </view>
+        <view class="calc-preview-row">
+          <text class="calc-preview-label">每日缺口</text>
+          <text class="calc-preview-value calc-preview-deficit">{{preview.effectiveDeficit}} kcal</text>
+        </view>
+        <view class="calc-preview-divider"></view>
+        <view class="calc-preview-row calc-preview-target">
+          <text class="calc-preview-label">🎯 每日目标摄入</text>
+          <text class="calc-preview-value calc-preview-highlight">{{preview.dailyTarget}} kcal</text>
+        </view>
+        <view class="calc-preview-note" wx:if="{{preview.dailyDeficit !== preview.effectiveDeficit}}">
+          ℹ️ 理想缺口 {{preview.dailyDeficit}} kcal 会低于安全下限，已自动调整为 {{preview.effectiveDeficit}} kcal
+        </view>
+      </view>
+
+      <!-- 安全警告 -->
+      <view class="safety-warning" wx:if="{{safetyWarning}}">
+        <text class="safety-warning-icon">{{safetyWarning.type === 'floor' ? '⚠️' : '💡'}}</text>
+        <text class="safety-warning-text">{{safetyWarning.message}}</text>
+      </view>
+
       <view class="btn-group-row">
         <button class="btn-ghost" bindtap="prevStep">上一步</button>
-        <button class="btn-primary step-btn btn-start" bindtap="onSubmit">✨ 开始我的计划</button>
+        <button class="btn-primary step-btn btn-start" bindtap="nextStep">✨ 开始我的计划</button>
       </view>
     </view>
   </view>

@@ -273,12 +273,37 @@
 }
 .meta-item {
   text-align: center;
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+.meta-active {
+  /* tooltip visible, no extra highlight needed */
+}
+.meta-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  margin-bottom: 4rpx;
 }
 .meta-label {
   display: block;
   font-size: var(--font-xs);
   color: var(--color-text-light);
-  margin-bottom: 4rpx;
+}
+.meta-info-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  background: var(--color-border);
+  color: var(--color-text-light);
+  font-size: 18rpx;
+  font-weight: 600;
+  line-height: 1;
 }
 .meta-value {
   display: block;
@@ -288,6 +313,71 @@
 }
 .meta-deficit {
   color: var(--color-primary);
+}
+
+/* tooltip 弹窗 */
+.meta-tooltip {
+  position: absolute;
+  bottom: calc(100% + 12rpx);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 480rpx;
+  background: #1A1A1A;
+  border-radius: var(--radius);
+  padding: 24rpx;
+  z-index: 100;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+.meta-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 12rpx solid transparent;
+  border-right: 12rpx solid transparent;
+  border-top: 10rpx solid #1A1A1A;
+}
+.tooltip-title {
+  display: block;
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 8rpx;
+}
+.tooltip-desc {
+  display: block;
+  font-size: var(--font-xs);
+  color: #9CA3AF;
+  margin-bottom: 10rpx;
+}
+.tooltip-formula {
+  display: block;
+  font-size: 22rpx;
+  color: #E5E7EB;
+  line-height: 1.6;
+  font-family: monospace;
+}
+.tooltip-note {
+  display: block;
+  font-size: 22rpx;
+  color: #9CA3AF;
+  margin-top: 10rpx;
+  line-height: 1.5;
+}
+
+/* tooltip 背景遮罩 */
+.meta-tooltip-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: transparent;
 }
 
 /* ---- 每日行动网格 ---- */
