@@ -29,13 +29,15 @@
   <!-- 热量进度卡（主卡片） -->
   <view class="card calorie-card">
     <view class="calorie-card-header">
-      <text class="calorie-card-title">🔥 今日热量</text>
+      <view class="calorie-card-title-row">
+        <icon name="icon-remen" size="36"></icon>
+        <text class="calorie-card-title">今日热量</text>
+      </view>
       <text class="calorie-card-subtitle" wx:if="{{remainingCalories >= 0}}">还可摄入 {{remainingCalories}} kcal</text>
       <text class="calorie-card-subtitle over" wx:else>已超出 {{-remainingCalories}} kcal</text>
     </view>
 
     <view class="progress-ring-wrap">
-      <!-- CSS-only conic-gradient circular progress — green gradient -->
       <view class="progress-ring" style="background: conic-gradient(#22C55E 0deg {{progressDeg}}deg, #E5E7EB {{progressDeg}}deg 360deg);">
         <view class="progress-ring-inner">
           <view class="progress-value">{{consumedCalories}}</view>
@@ -63,11 +65,11 @@
 
     <!-- 代谢数据 -->
     <view class="calorie-meta">
-      <!-- 基础代谢 -->
       <view class="meta-item {{showTooltip === 'bmr' ? 'meta-active' : ''}}"
             bindtap="onMetaTap" data-key="bmr">
         <view class="meta-label-row">
-          <text class="meta-label">🔥 基础代谢</text>
+          <icon name="icon-remen" size="28"></icon>
+          <text class="meta-label">基础代谢</text>
           <text class="meta-info-dot">?</text>
         </view>
         <text class="meta-value">{{bmr}} kcal</text>
@@ -80,11 +82,11 @@
         </view>
       </view>
 
-      <!-- 总消耗 -->
       <view class="meta-item {{showTooltip === 'tdee' ? 'meta-active' : ''}}"
             bindtap="onMetaTap" data-key="tdee">
         <view class="meta-label-row">
-          <text class="meta-label">🏃 总消耗</text>
+          <icon name="icon-paobu" size="28"></icon>
+          <text class="meta-label">总消耗</text>
           <text class="meta-info-dot">?</text>
         </view>
         <text class="meta-value">{{tdee}} kcal</text>
@@ -98,11 +100,11 @@
         </view>
       </view>
 
-      <!-- 每日缺口 -->
       <view class="meta-item {{showTooltip === 'deficit' ? 'meta-active' : ''}}"
             bindtap="onMetaTap" data-key="deficit">
         <view class="meta-label-row">
-          <text class="meta-label">⬇️ 每日缺口</text>
+          <icon name="icon-arrdown" size="28"></icon>
+          <text class="meta-label">每日缺口</text>
           <text class="meta-info-dot">?</text>
         </view>
         <text class="meta-value meta-deficit">{{effectiveDeficit}} kcal</text>
@@ -120,7 +122,6 @@
       </view>
     </view>
 
-    <!-- tooltip 背景遮罩 -->
     <view class="meta-tooltip-mask" wx:if="{{showTooltip}}" bindtap="onTooltipMask"></view>
   </view>
 
@@ -131,7 +132,7 @@
       <!-- 饮水 -->
       <view class="action-card" bindtap="onAddWater">
         <view class="action-icon-wrap action-icon-blue">
-          <text class="action-emoji">💧</text>
+          <icon name="icon-shuibei1" size="40"></icon>
         </view>
         <view class="action-info">
           <text class="action-name">饮水</text>
@@ -145,7 +146,7 @@
       <!-- 体重 -->
       <view class="action-card" bindtap="onShowWeightInput">
         <view class="action-icon-wrap action-icon-green">
-          <text class="action-emoji">⚖️</text>
+          <icon name="icon-tizhongcheng" size="40"></icon>
         </view>
         <view class="action-info">
           <text class="action-name">体重</text>
@@ -159,7 +160,7 @@
       <!-- 运动 -->
       <view class="action-card" bindtap="onShowExerciseInput">
         <view class="action-icon-wrap action-icon-orange">
-          <text class="action-emoji">🏃</text>
+          <icon name="icon-paobu" size="40"></icon>
         </view>
         <view class="action-info">
           <text class="action-name">运动</text>
@@ -173,7 +174,7 @@
       <!-- 早餐 -->
       <view class="action-card" data-meal="breakfast" bindtap="onMealTap">
         <view class="action-icon-wrap action-icon-orange">
-          <text class="action-emoji">🌅</text>
+          <icon name="icon-jiandan" size="40"></icon>
         </view>
         <view class="action-info">
           <text class="action-name">早餐</text>
@@ -187,7 +188,7 @@
       <!-- 午餐 -->
       <view class="action-card" data-meal="lunch" bindtap="onMealTap">
         <view class="action-icon-wrap action-icon-amber">
-          <text class="action-emoji">☀️</text>
+          <icon name="icon-wucan" size="40"></icon>
         </view>
         <view class="action-info">
           <text class="action-name">午餐</text>
@@ -201,7 +202,7 @@
       <!-- 晚餐 -->
       <view class="action-card" data-meal="dinner" bindtap="onMealTap">
         <view class="action-icon-wrap action-icon-purple">
-          <text class="action-emoji">🌙</text>
+          <icon name="icon-dinner" size="40"></icon>
         </view>
         <view class="action-info">
           <text class="action-name">晚餐</text>
@@ -215,7 +216,7 @@
       <!-- 加餐 -->
       <view class="action-card" data-meal="snack" bindtap="onMealTap">
         <view class="action-icon-wrap action-icon-pink">
-          <text class="action-emoji">🍪</text>
+          <icon name="icon-lingshi_guazi" size="40"></icon>
         </view>
         <view class="action-info">
           <text class="action-name">加餐</text>
@@ -244,7 +245,10 @@
 <view class="weight-overlay {{showExerciseInput ? 'show' : ''}}">
   <view class="weight-overlay-mask" bindtap="onHideExerciseInput"></view>
   <view class="weight-overlay-content">
-    <view class="weight-overlay-title">🏃 记录运动</view>
+    <view class="weight-overlay-title-row">
+      <icon name="icon-paobu" size="36"></icon>
+      <text class="weight-overlay-title">记录运动</text>
+    </view>
     <view class="form-group">
       <input class="input-field exercise-input" placeholder="做了什么运动？如：跑步30分钟" value="{{exerciseDesc}}"
              bindinput="onExerciseDescInput" />
@@ -258,7 +262,10 @@
        </view>
     </view>
     <view class="exercise-preview" wx:if="{{exerciseEstimate > 0}}">
-      <text>🔥 预估消耗：{{exerciseEstimate}} kcal</text>
+      <view class="exercise-preview-row">
+        <icon name="icon-remen" size="32"></icon>
+        <text>预估消耗：{{exerciseEstimate}} kcal</text>
+      </view>
     </view>
     <view class="exercise-btns">
       <button class="btn-ghost" wx:if="{{!exerciseLoading}}" bindtap="onEstimateExercise">🤖 AI 估算热量</button>

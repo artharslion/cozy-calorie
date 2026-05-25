@@ -27,11 +27,11 @@
 
       <view class="gender-group">
         <view class="gender-btn {{gender === 'male' ? 'gender-active' : ''}}" bindtap="selectGender" data-gender="male">
-          <view class="gender-emoji">👦</view>
+          <icon name="icon-a-22nanxingjiaose" size="80"></icon>
           <view class="gender-label">男生</view>
         </view>
         <view class="gender-btn {{gender === 'female' ? 'gender-active' : ''}}" bindtap="selectGender" data-gender="female">
-          <view class="gender-emoji">👧</view>
+          <icon name="icon-a-18nvxingjiaose" size="80"></icon>
           <view class="gender-label">女生</view>
         </view>
       </view>
@@ -49,7 +49,10 @@
       <view class="step-desc">点一点，轻松设置 📐</view>
 
       <view class="stepper-card">
-        <view class="stepper-label">🎂 年龄</view>
+        <view class="stepper-label-row">
+          <icon name="icon-shengridangao" size="36"></icon>
+          <text class="stepper-label">年龄</text>
+        </view>
         <view class="stepper-row">
           <view class="stepper-btn stepper-minus" bindtap="stepDown" data-field="age">−</view>
           <view class="stepper-value">
@@ -61,7 +64,10 @@
       </view>
 
       <view class="stepper-card">
-        <view class="stepper-label">📏 身高</view>
+        <view class="stepper-label-row">
+          <icon name="icon-shengao" size="36"></icon>
+          <text class="stepper-label">身高</text>
+        </view>
         <view class="stepper-row">
           <view class="stepper-btn stepper-minus" bindtap="stepDown" data-field="height">−</view>
           <view class="stepper-value">
@@ -73,7 +79,10 @@
       </view>
 
       <view class="stepper-card">
-        <view class="stepper-label">⚖️ 当前体重</view>
+        <view class="stepper-label-row">
+          <icon name="icon-tizhongcheng" size="36"></icon>
+          <text class="stepper-label">当前体重</text>
+        </view>
         <view class="stepper-row">
           <view class="stepper-btn stepper-minus" bindtap="stepDown" data-field="currentWeight">−</view>
           <view class="stepper-value">
@@ -101,9 +110,11 @@
       <view class="step-title">设定你的目标</view>
       <view class="step-desc">慢慢来，每一步都算数 🌱</view>
 
-      <!-- 目标体重 -->
       <view class="stepper-card">
-        <view class="stepper-label">🎯 目标体重</view>
+        <view class="stepper-label-row">
+          <icon name="icon-mubiao" size="36"></icon>
+          <text class="stepper-label">目标体重</text>
+        </view>
         <view class="stepper-row">
           <view class="stepper-btn stepper-minus" bindtap="stepDown" data-field="targetWeight">−</view>
           <view class="stepper-value">
@@ -118,27 +129,26 @@
         </view>
       </view>
 
-      <!-- 减肥强度 -->
       <view class="form-group">
         <view class="form-label">🏋️ 减肥强度</view>
         <view class="intensity-group">
           <view class="intensity-btn {{dietIntensity === 'easy' ? 'intensity-active' : ''}}"
                 bindtap="selectIntensity" data-intensity="easy">
-            <text class="intensity-emoji">🪶</text>
+            <icon name="icon-qingzhu" size="36"></icon>
             <text class="intensity-name">轻松减肥</text>
             <text class="intensity-rate">~0.3 kg/周</text>
             <text class="intensity-desc">温和减重，不易反弹</text>
           </view>
           <view class="intensity-btn {{dietIntensity === 'normal' ? 'intensity-active' : ''}}"
                 bindtap="selectIntensity" data-intensity="normal">
-            <text class="intensity-emoji">🏃</text>
+            <icon name="icon-paobu" size="36"></icon>
             <text class="intensity-name">正常减肥</text>
             <text class="intensity-rate">~0.5 kg/周</text>
             <text class="intensity-desc">稳步减重，效果明显</text>
           </view>
           <view class="intensity-btn {{dietIntensity === 'hard' ? 'intensity-active' : ''}}"
                 bindtap="selectIntensity" data-intensity="hard">
-            <text class="intensity-emoji">🔥</text>
+            <icon name="icon-remen" size="36"></icon>
             <text class="intensity-name">高强度</text>
             <text class="intensity-rate">~0.75 kg/周</text>
             <text class="intensity-desc">快速减重，需较强自律</text>
@@ -146,9 +156,11 @@
         </view>
       </view>
 
-      <!-- 自动计算结果 -->
       <view class="calc-preview-card" wx:if="{{dietIntensity && weightToLose > 0}}">
-        <view class="calc-preview-title">📊 计划预览</view>
+        <view class="calc-preview-title-row">
+          <icon name="icon-zongheshuju" size="32"></icon>
+          <text class="calc-preview-title">计划预览</text>
+        </view>
         <view class="calc-preview-row">
           <text class="calc-preview-label">需减重</text>
           <text class="calc-preview-value">{{weightToLose}} kg</text>
@@ -164,9 +176,8 @@
         <view class="calc-preview-note">⏱️ {{estimatedTime}}</view>
       </view>
 
-      <!-- 安全警告 -->
       <view class="safety-warning" wx:if="{{safetyWarning}}">
-        <text class="safety-warning-icon">{{safetyWarning.type === 'floor' ? '⚠️' : '💡'}}</text>
+        <icon name="{{safetyWarning.type === 'floor' ? 'icon-jinggao' : 'icon-dengpao'}}" size="36"></icon>
         <text class="safety-warning-text">{{safetyWarning.message}}</text>
       </view>
 
@@ -183,28 +194,29 @@
       <view class="step-title">活动与确认</view>
       <view class="step-desc">最后一步，看看你的计划 📋</view>
 
-      <!-- 活动强度 -->
       <view class="form-group">
         <view class="form-label">🏃 活动强度</view>
         <view class="activity-group">
           <view class="activity-btn {{activityLevel === 'light' ? 'activity-active' : ''}}" bindtap="selectActivity" data-level="light">
-            <view class="activity-emoji">🪶</view>
+            <icon name="icon-qingzhu" size="40"></icon>
             <view class="activity-label">轻度</view>
           </view>
           <view class="activity-btn {{activityLevel === 'moderate' ? 'activity-active' : ''}}" bindtap="selectActivity" data-level="moderate">
-            <view class="activity-emoji">🏃</view>
+            <icon name="icon-paobu" size="40"></icon>
             <view class="activity-label">中度</view>
           </view>
           <view class="activity-btn {{activityLevel === 'heavy' ? 'activity-active' : ''}}" bindtap="selectActivity" data-level="heavy">
-            <view class="activity-emoji">💪</view>
+            <icon name="icon-remen" size="40"></icon>
             <view class="activity-label">重度</view>
           </view>
         </view>
       </view>
 
-      <!-- 计划周数（可覆盖） -->
       <view class="stepper-card">
-        <view class="stepper-label">📅 计划用时（可调整）</view>
+        <view class="stepper-label-row">
+          <icon name="icon-rili" size="36"></icon>
+          <text class="stepper-label">计划用时（可调整）</text>
+        </view>
         <view class="stepper-row">
           <view class="stepper-btn stepper-minus" bindtap="stepDown" data-field="targetWeeks">−</view>
           <view class="stepper-value">
@@ -215,9 +227,11 @@
         </view>
       </view>
 
-      <!-- 热量预览 -->
       <view class="calc-preview-card calc-preview-full" wx:if="{{preview}}">
-        <view class="calc-preview-title">🔥 热量摘要</view>
+        <view class="calc-preview-title-row">
+          <icon name="icon-remen" size="32"></icon>
+          <text class="calc-preview-title">热量摘要</text>
+        </view>
         <view class="calc-preview-row">
           <text class="calc-preview-label">基础代谢 BMR</text>
           <text class="calc-preview-value">{{preview.bmr}} kcal</text>
@@ -240,9 +254,8 @@
         </view>
       </view>
 
-      <!-- 安全警告 -->
       <view class="safety-warning" wx:if="{{safetyWarning}}">
-        <text class="safety-warning-icon">{{safetyWarning.type === 'floor' ? '⚠️' : '💡'}}</text>
+        <icon name="{{safetyWarning.type === 'floor' ? 'icon-jinggao' : 'icon-dengpao'}}" size="36"></icon>
         <text class="safety-warning-text">{{safetyWarning.message}}</text>
       </view>
 

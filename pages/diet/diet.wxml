@@ -74,7 +74,7 @@
         <view class="meal-header" bindtap="toggleMeal" data-type="{{item.type}}">
           <view class="meal-header-left">
             <view class="meal-icon-wrap meal-icon-{{item.type}}">
-              <text class="meal-emoji">{{item.emoji}}</text>
+              <icon name="{{item.icon}}" size="36"></icon>
             </view>
             <view class="meal-info">
               <text class="meal-name">{{item.name}}</text>
@@ -97,7 +97,9 @@
                     bindtouchstart="onFoodTouchStart" bindtouchend="onFoodTouchEnd"
                     bindlongpress="onFoodLongPress" data-id="{{food.id}}" data-type="{{item.type}}">
                 <view class="food-card-inner">
-                  <view class="food-emoji-icon">{{food.emoji || '🍽️'}}</view>
+                  <view class="food-icon-wrap">
+                    <icon name="{{food.icon || 'icon-kongpan'}}" size="44"></icon>
+                  </view>
                   <view class="food-main">
                     <text class="food-name">{{food.foodName}}</text>
                     <text class="food-detail-text">{{food.weight}}g</text>
@@ -105,7 +107,7 @@
                   <view class="food-right">
                     <text class="food-energy">{{food.energy}} kcal</text>
                     <view class="food-fav-btn" catchtap="toggleFav" data-food="{{food}}">
-                      <text class="fav-icon {{food.isFavorite ? 'fav-active' : ''}}">{{food.isFavorite ? '★' : '☆'}}</text>
+                      <icon name="{{food.isFavorite ? 'icon-aixin' : 'icon-shoucang12'}}" size="32"></icon>
                     </view>
                   </view>
                 </view>
@@ -115,8 +117,6 @@
 
           <!-- 空状态 -->
           <view class="meal-empty" wx:if="{{item.foods.length === 0}}">
-            <text class="meal-empty-icon">🍽️</text>
-            <text class="meal-empty-text">还没有记录哦，点击 + 添加</text>
           </view>
         </view>
       </view>
@@ -131,7 +131,7 @@
   <!-- ========== 搜索食物弹窗 (OtterLife 分类侧边栏) ========== -->
   <view class="popup-mask {{showSearchPopup ? 'popup-mask-show' : ''}}" bindtap="closeSearchPopup"></view>
   <view class="search-fullscreen {{showSearchPopup ? 'search-fs-show' : ''}}">
-    <!-- 顶栏：仅关闭按钮 -->
+    <!-- 顶栏 -->
     <view class="search-fs-header">
       <text class="search-fs-title">添加食物</text>
       <view class="search-fs-close" bindtap="closeSearchPopup">取消</view>
@@ -140,23 +140,24 @@
     <!-- 模式切换 -->
     <view class="search-mode-tabs">
       <view class="search-mode-tab {{searchMode === 'category' ? 'mode-tab-active' : ''}}"
-            bindtap="switchSearchMode" data-mode="category">📂 分类浏览</view>
+            bindtap="switchSearchMode" data-mode="category">
+        <icon name="icon-wenjianjia" size="32"></icon> 分类浏览
+      </view>
       <view class="search-mode-tab {{searchMode === 'ai' ? 'mode-tab-active' : ''}}"
-            bindtap="switchSearchMode" data-mode="ai">🤖 AI 识别</view>
+            bindtap="switchSearchMode" data-mode="ai">
+        <icon name="icon-icon-" size="32"></icon> AI 识别
+      </view>
     </view>
 
     <!-- 分类浏览模式 -->
     <view class="search-fs-body" wx:if="{{searchMode === 'category'}}">
-      <!-- 搜索栏 -->
       <view class="search-fs-bar">
-        <text class="search-fs-icon">🔍</text>
+        <icon name="icon-sousuo_huaban1" size="32"></icon>
         <input class="search-fs-input" placeholder="搜索食物..." value="{{searchKeyword}}"
                bindinput="onSearchInput" confirm-type="search" />
         <view class="search-fs-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">✕</view>
       </view>
-      <!-- 左侧分类 + 右侧列表 -->
       <view class="search-fs-split">
-      <!-- 左侧分类 -->
       <scroll-view class="search-fs-sidebar" scroll-y enhanced show-scrollbar="{{false}}">
         <view class="sidebar-cat {{activeCategory === '' ? 'sidebar-cat-active' : ''}}"
               bindtap="switchCategory" data-category="">
@@ -169,13 +170,12 @@
         </view>
       </scroll-view>
 
-      <!-- 右侧食物列表 -->
       <scroll-view class="search-fs-content" scroll-y enhanced show-scrollbar="{{false}}">
         <block wx:if="{{categoryFoods.length > 0}}">
           <view class="food-item-row" wx:for="{{categoryFoods}}" wx:key="foodCode"
                 bindtap="selectFood" data-food="{{item}}">
             <view class="food-item-left">
-              <text class="food-item-emoji">{{item._emoji || '🍽️'}}</text>
+              <icon name="{{item._icon || 'icon-kongpan'}}" size="40"></icon>
               <view class="food-item-info">
                 <text class="food-item-name">{{item.foodName}}</text>
                 <text class="food-item-cat" wx:if="{{!activeCategory}}">{{item.category}}</text>
@@ -188,14 +188,13 @@
           </view>
         </block>
 
-        <!-- 空态 -->
         <view class="search-fs-empty" wx:if="{{searchKeyword && categoryFoods.length === 0}}">
-          <text class="search-fs-empty-icon">🤔</text>
+          <icon name="icon-dengpao" size="60"></icon>
           <text class="search-fs-empty-text">没有找到"{{searchKeyword}}"</text>
           <view class="search-custom-btn" bindtap="openCustomInput">手动输入自定义食物</view>
         </view>
         <view class="search-fs-hint" wx:if="{{!searchKeyword && categoryFoods.length === 0}}">
-          <text class="search-fs-hint-icon">🥗</text>
+          <icon name="icon-kongpan" size="60"></icon>
           <text class="search-fs-hint-text">选择分类浏览食物</text>
         </view>
       </scroll-view>
@@ -204,9 +203,8 @@
 
     <!-- AI 识别模式 -->
     <view class="search-ai-body" wx:if="{{searchMode === 'ai'}}">
-      <!-- 提示：无结果且未加载中 -->
       <view class="ai-hint" wx:if="{{aiFoods.length === 0 && !aiLoading && !aiError}}">
-        <text class="ai-hint-icon">🤖</text>
+        <icon name="icon-icon-" size="80"></icon>
         <text class="ai-hint-title">AI 智能识别</text>
         <text class="ai-hint-desc">用自然语言描述你吃了什么</text>
         <text class="ai-hint-example">例如："早餐吃了一根油条、一个水煮蛋、一杯豆浆"</text>
@@ -221,7 +219,6 @@
         <text class="ai-error-text">{{aiError}}</text>
       </view>
 
-      <!-- AI 识别结果（显示时隐藏输入区） -->
       <view class="ai-results" wx:if="{{aiFoods.length > 0}}">
         <text class="ai-results-title">
           识别到 {{aiFoods.length}} 种食物
@@ -231,7 +228,7 @@
               wx:for="{{aiFoods}}" wx:key="index"
               bindtap="onAiItemTap" data-index="{{index}}">
           <view class="ai-result-left">
-            <text class="ai-result-emoji">{{item._emoji || '🍽️'}}</text>
+            <icon name="{{item._icon || 'icon-kongpan'}}" size="40"></icon>
             <view class="ai-result-info">
               <text class="ai-result-name">{{item._displayName || item.name}}</text>
               <text class="ai-result-meta">{{item.weight}}g</text>
@@ -240,8 +237,8 @@
           <view class="ai-result-right">
             <text class="ai-result-cal">{{item._energy}} kcal</text>
             <view class="ai-result-badges">
-              <text class="ai-result-source" wx:if="{{item._matched}}">📚</text>
-              <text class="ai-result-source" wx:else>🤖</text>
+              <icon name="icon-jiantieban" size="28" wx:if="{{item._matched}}"></icon>
+              <icon name="icon-icon-" size="28" wx:else></icon>
               <text class="ai-result-edit-icon">✎</text>
             </view>
           </view>
@@ -252,22 +249,21 @@
           <button class="btn-primary" bindtap="confirmAiFoods">一键添加 {{aiFoods.length}} 种</button>
         </view>
 
-        <!-- AI 结果编辑面板 -->
         <view class="ai-edit-sheet {{editingAiIndex >= 0 ? 'ai-edit-sheet-show' : ''}}">
           <view class="ai-edit-header">
             <text class="ai-edit-title">编辑食物</text>
-            <view class="ai-edit-close" bindtap="cancelEditAiItem">✕</view>
+            <view class="ai-edit-close" bindtap="cancelEditAiItem">
+              <icon name="icon-guanbi" size="32"></icon>
+            </view>
           </view>
 
           <block wx:if="{{editingAiItem}}">
-            <!-- 食物名称 -->
             <view class="ai-edit-field">
               <text class="ai-edit-label">食物名称</text>
               <input class="input-field" value="{{editingAiItem._displayName}}"
                      bindinput="onEditAiName" placeholder="食物名称" />
             </view>
 
-            <!-- 重量预设 -->
             <view class="ai-edit-field">
               <text class="ai-edit-label">重量 (g)</text>
               <view class="ds-weight-presets">
@@ -287,12 +283,14 @@
               </view>
             </view>
 
-            <!-- 每100g营养 -->
             <view class="ai-edit-field">
               <text class="ai-edit-label">每100g营养（估算）</text>
               <view class="ai-edit-nutri-grid">
                 <view class="ai-edit-nutri">
-                  <text class="ai-edit-nutri-label">🔥 热量</text>
+                  <view class="ai-edit-nutri-label-row">
+                    <icon name="icon-remen" size="24"></icon>
+                    <text class="ai-edit-nutri-label">热量</text>
+                  </view>
                   <view class="ai-edit-nutri-input-wrap">
                     <input class="input-field ai-edit-nutri-input" type="digit"
                            value="{{editEnergy}}" bindinput="onEditEnergyInput" />
@@ -326,12 +324,11 @@
               </view>
             </view>
 
-            <!-- 计算结果预览 -->
             <view class="ds-calc" wx:if="{{editWeight > 0}}">
-              <text class="ds-calc-item">🔥 {{editCalcEnergy}}kcal</text>
-              <text class="ds-calc-item">💪 {{editCalcProtein}}g蛋白</text>
-              <text class="ds-calc-item">🥩 {{editCalcFat}}g脂肪</text>
-              <text class="ds-calc-item">🍚 {{editCalcCarbs}}g碳水</text>
+              <view class="ds-calc-row">
+                <icon name="icon-remen" size="28"></icon>
+                <text class="ds-calc-item">{{editCalcEnergy}}kcal</text>
+              </view>
             </view>
 
             <view class="ai-edit-btns">
@@ -342,7 +339,6 @@
         </view>
       </view>
 
-      <!-- AI 输入区（有结果时隐藏） -->
       <view class="ai-input-area" wx:if="{{!aiLoading && aiFoods.length === 0}}">
         <textarea class="ai-textarea"
                   placeholder="描述你吃了什么，比如：午餐吃了半碗米饭、番茄炒蛋、一份红烧肉"
@@ -353,17 +349,20 @@
         <button class="btn-primary ai-submit-btn"
                 bindtap="submitAiParse"
                 disabled="{{!aiInput || aiLoading}}">
-          🤖 智能识别
+          <icon name="icon-icon-" size="32"></icon> 智能识别
         </button>
       </view>
     </view>
 
-    <!-- 食物详情 & 添加面板（选中食物后弹出） -->
+    <!-- 食物详情 & 添加面板 -->
     <view class="food-detail-sheet {{selectedFood ? 'detail-sheet-show' : ''}}">
       <view class="detail-sheet-header">
+        <view class="detail-sheet-close" bindtap="deselectFood">
+          <icon name="icon-guanbi" size="28"></icon>
+        </view>
         <text class="detail-sheet-name">{{selectedFood.foodName}}</text>
         <view class="detail-sheet-fav" bindtap="toggleSelectedFav">
-          <text>{{selectedFoodIsFav ? '★' : '☆'}}</text>
+          <icon name="icon-shoucang12" size="36"></icon>
         </view>
       </view>
       <view class="detail-sheet-nutri">
@@ -384,7 +383,6 @@
           <text class="ds-nutri-label">碳水</text>
         </view>
       </view>
-      <!-- 重量预设 -->
       <view class="ds-weight-presets">
         <view class="ds-preset {{inputWeight === 50 ? 'ds-preset-active' : ''}}" bindtap="setWeightPreset" data-weight="50">50g</view>
         <view class="ds-preset {{inputWeight === 100 ? 'ds-preset-active' : ''}}" bindtap="setWeightPreset" data-weight="100">100g</view>
@@ -395,7 +393,6 @@
         <input class="input-field" type="digit" placeholder="自定义重量" value="{{inputWeight}}" bindinput="onWeightInput" />
         <text class="ds-weight-unit">g</text>
       </view>
-      <!-- 计算结果 -->
       <view class="ds-calc" wx:if="{{calculatedNutrition && inputWeight > 0}}">
         <text class="ds-calc-item">🔥 {{calculatedNutrition.energy}}kcal</text>
         <text class="ds-calc-item">💪 {{calculatedNutrition.protein}}g</text>
@@ -408,12 +405,14 @@
     </view>
   </view>
 
-  <!-- ========== 自定义食物（独立弹窗） ========== -->
+  <!-- ========== 自定义食物 ========== -->
   <view class="popup-mask {{showCustomInput ? 'popup-mask-show' : ''}}" bindtap="closeCustomInput"></view>
   <view class="popup-container {{showCustomInput ? 'popup-container-show' : ''}}">
     <view class="popup-header">
       <text class="popup-title">手动输入食物</text>
-      <view class="popup-close" bindtap="closeCustomInput">✕</view>
+      <view class="popup-close" bindtap="closeCustomInput">
+        <icon name="icon-guanbi" size="32"></icon>
+      </view>
     </view>
     <view class="form-group">
       <view class="form-label">食物名称</view>
@@ -437,9 +436,10 @@
   <view class="popup-container popup-favorites {{showFavoritesPopup ? 'popup-container-show' : ''}}">
     <view class="popup-header">
       <text class="popup-title">⭐ 我的收藏</text>
-      <view class="popup-close" bindtap="closeFavoritesPopup">✕</view>
+      <view class="popup-close" bindtap="closeFavoritesPopup">
+        <icon name="icon-guanbi" size="32"></icon>
+      </view>
     </view>
-
     <scroll-view class="favorites-list" scroll-y enhanced show-scrollbar="{{false}}">
       <block wx:if="{{favorites.length > 0}}">
         <view class="fav-item" wx:for="{{favorites}}" wx:key="foodCode"
@@ -452,7 +452,7 @@
         </view>
       </block>
       <view class="favorites-empty" wx:if="{{favorites.length === 0}}">
-        <text class="favorites-empty-icon">⭐</text>
+        <icon name="icon-shoucang12" size="60"></icon>
         <text class="favorites-empty-text">还没有收藏的食物</text>
         <text class="favorites-empty-hint">搜索食物时点击 ☆ 可以收藏哦</text>
       </view>

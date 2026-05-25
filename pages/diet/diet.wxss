@@ -440,6 +440,17 @@
   flex-shrink: 0;
 }
 
+.food-icon-wrap {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
 .food-main {
   flex: 1;
   min-width: 0;
@@ -1371,10 +1382,23 @@
   align-items: center;
   margin-bottom: 20rpx;
 }
+.detail-sheet-close {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 .detail-sheet-name {
   font-size: var(--font-lg);
   font-weight: 700;
   color: var(--color-text);
+  flex: 1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .detail-sheet-fav {
   font-size: 40rpx;

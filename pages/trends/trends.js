@@ -274,12 +274,28 @@ ctx.strokeStyle = '#22C55E';
   // === 历史卡片点击 ===
   onHistoryCardTap(e) {
     const date = e.currentTarget.dataset.date;
-    // Navigate to diet page for that date (not implemented yet)
-    // wx.navigateTo({ url: `/pages/diet/diet?date=${date}` });
     wx.showToast({
       title: `${date} 详情`,
       icon: 'none',
       duration: 1500
+    });
+  },
+
+  // === 清除所有数据（测试用） ===
+  onResetData: function() {
+    var that = this;
+    wx.showModal({
+      title: '⚠️ 确认清除',
+      content: '将清除所有记录、收藏、设置数据，回到初始设置页。此操作不可撤销！',
+      confirmText: '确认清除',
+      confirmColor: '#EF4444',
+      cancelText: '取消',
+      success: function(res) {
+        if (res.confirm) {
+          storage.resetAllData();
+          wx.reLaunch({ url: '/pages/setup/setup' });
+        }
+      }
     });
   }
 });

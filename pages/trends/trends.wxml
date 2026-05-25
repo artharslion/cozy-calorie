@@ -5,20 +5,26 @@
   <view class="summary-card">
     <view class="summary-weight-row">
       <view class="summary-weight-main">
-        <text class="summary-weight-label">当前体重</text>
+        <view class="summary-weight-label-row">
+          <icon name="icon-tizhongcheng" size="28"></icon>
+          <text class="summary-weight-label">当前体重</text>
+        </view>
         <view class="summary-weight-value-wrap">
           <text class="summary-weight-value">{{currentWeight || '--'}}</text>
           <text class="summary-weight-unit">kg</text>
         </view>
       </view>
       <view class="summary-weight-delta {{weightLost > 0 ? 'delta-positive' : 'delta-zero'}}">
-        <text class="summary-delta-emoji">{{weightLost > 0 ? '🎉' : '💪'}}</text>
+        <icon name="{{weightLost > 0 ? 'icon-qingzhu' : 'icon-paobu'}}" size="32"></icon>
         <text class="summary-delta-text" wx:if="{{weightLost > 0}}">已减重 {{weightLost}} kg</text>
         <text class="summary-delta-text" wx:else>继续加油</text>
       </view>
     </view>
     <view class="summary-target">
-      <text class="summary-target-label">🎯 目标体重</text>
+      <view class="summary-target-label-row">
+        <icon name="icon-mubiao" size="24"></icon>
+        <text class="summary-target-label">目标体重</text>
+      </view>
       <text class="summary-target-value">{{targetWeight || '--'}} kg</text>
     </view>
   </view>
@@ -26,14 +32,17 @@
   <!-- 体重趋势图 -->
   <view class="card chart-card">
     <view class="chart-header">
-      <text class="chart-title">📈 体重趋势</text>
+      <view class="chart-title-row">
+        <icon name="icon-zongheshuju" size="28"></icon>
+        <text class="chart-title">体重趋势</text>
+      </view>
       <text class="chart-subtitle">近 {{chartDays}} 天</text>
     </view>
     <view class="chart-container" wx:if="{{hasWeightData}}">
       <canvas type="2d" id="weightChart" class="weight-chart-canvas"></canvas>
     </view>
     <view class="chart-empty" wx:else>
-      <text class="chart-empty-icon">📊</text>
+      <icon name="icon-zhuzhuangtu" size="48"></icon>
       <text class="chart-empty-text">暂无体重数据，开始记录吧</text>
     </view>
   </view>
@@ -41,17 +50,17 @@
   <!-- 统计迷你卡 -->
   <view class="stats-row">
     <view class="stat-mini-card">
-      <text class="stat-mini-emoji">📊</text>
+      <icon name="icon-jiantieban" size="28"></icon>
       <text class="stat-mini-value">{{totalDays}}</text>
       <text class="stat-mini-label">累计记录</text>
     </view>
     <view class="stat-mini-card">
-      <text class="stat-mini-emoji">🔥</text>
+      <icon name="icon-remen" size="28"></icon>
       <text class="stat-mini-value">{{avgCalories}}</text>
       <text class="stat-mini-label">日均摄入</text>
     </view>
     <view class="stat-mini-card">
-      <text class="stat-mini-emoji">💧</text>
+      <icon name="icon-shuibei1" size="28"></icon>
       <text class="stat-mini-value">{{avgWater}}</text>
       <text class="stat-mini-label">日均饮水</text>
     </view>
@@ -60,11 +69,14 @@
   <!-- 历史记录列表 -->
   <view class="history-section">
     <view class="history-header">
-      <text class="history-title">📋 历史记录</text>
+      <view class="history-title-row">
+        <icon name="icon-jiantieban" size="28"></icon>
+        <text class="history-title">历史记录</text>
+      </view>
     </view>
 
     <view class="history-empty" wx:if="{{historyList.length === 0}}">
-      <text class="history-empty-icon">📝</text>
+      <icon name="icon-biji" size="48"></icon>
       <text class="history-empty-text">还没有记录哦，快去记录吧</text>
     </view>
 
@@ -89,7 +101,7 @@
           <text class="history-card-cal-unit">kcal</text>
         </view>
         <view class="history-card-water-row" wx:if="{{item.water > 0}}">
-          <text class="history-card-water-icon">💧</text>
+<icon name="icon-shuibei1" size="22"></icon>
           <text class="history-card-water">{{item.water}} ml</text>
         </view>
       </view>
@@ -100,6 +112,11 @@
   <!-- 底部鼓励 -->
   <view class="footer-encouragement">
     ✨ 坚持记录，看见变化的力量
+  </view>
+
+  <!-- 重置数据（测试用） -->
+  <view class="reset-area">
+    <view class="reset-btn" bindtap="onResetData">🔄 清除所有数据，重新开始</view>
   </view>
 
 </view>

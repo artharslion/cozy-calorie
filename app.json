@@ -12,6 +12,9 @@
     "navigationBarTextStyle": "black",
     "backgroundColor": "#FFF8F0"
   },
+  "usingComponents": {
+    "icon": "/components/icon/icon"
+  },
   "tabBar": {
     "color": "#999999",
     "selectedColor": "#22C55E",

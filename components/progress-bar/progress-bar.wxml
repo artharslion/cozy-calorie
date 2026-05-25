@@ -13,16 +13,25 @@
   </view>
   <view class="progress-info">
     <view class="info-row">
-      <text class="info-label">🎯 今日目标</text>
+      <view class="info-label-row">
+        <icon name="icon-mubiao" size="32"></icon>
+        <text class="info-label">今日目标</text>
+      </view>
       <text class="info-value">{{goal}} kcal</text>
     </view>
     <view class="info-row">
-      <text class="info-label" wx:if="{{remaining >= 0}}">✨ 还可摄入</text>
-      <text class="info-label" wx:else>⚠️ 已超出</text>
+      <view class="info-label-row">
+        <icon name="icon-qingzhu" size="32" wx:if="{{remaining >= 0}}"></icon>
+        <icon name="icon-jinggao" size="32" wx:else></icon>
+        <text class="info-label">{{remaining >= 0 ? '还可摄入' : '已超出'}}</text>
+      </view>
       <text class="info-value {{remaining >= 0 ? 'text-green' : 'text-danger'}}">{{remaining >= 0 ? remaining : -remaining}} kcal</text>
     </view>
     <view class="info-row">
-      <text class="info-label">📊 完成度</text>
+      <view class="info-label-row">
+        <icon name="icon-zhuzhuangtu" size="32"></icon>
+        <text class="info-label">完成度</text>
+      </view>
       <text class="info-value">{{percentage}}%</text>
     </view>
   </view>

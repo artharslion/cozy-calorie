@@ -1,7 +1,10 @@
 <!-- 饮水追踪组件 -->
 <view class="water-tracker">
   <view class="water-header">
-    <text class="water-title">💧 今日饮水</text>
+    <view class="water-title-row">
+      <icon name="icon-shuibei1" size="36"></icon>
+      <text class="water-title">今日饮水</text>
+    </view>
     <text class="water-amount">{{filled}} / {{total}} ml</text>
   </view>
   <view class="water-glasses">

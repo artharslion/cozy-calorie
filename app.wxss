@@ -213,3 +213,33 @@ page {
   padding-bottom: constant(safe-area-inset-bottom);
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* === icon + 文字 行内布局（多页面共用） === */
+.icon-text-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.info-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.water-title-row,
+.calorie-card-title-row,
+.stepper-label-row,
+.chart-title-row,
+.history-title-row,
+.summary-weight-label-row,
+.summary-target-label-row,
+.calc-preview-title-row,
+.weight-overlay-title-row,
+.exercise-preview-row,
+.ai-edit-nutri-label-row,
+.ds-calc-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}

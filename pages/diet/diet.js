@@ -5,27 +5,27 @@ var aiParser = require('../../utils/ai-food-parser.js');
 var foodSearch = require('../../utils/food-search.js');
 
 // 餐次配置
-const MEAL_CONFIG = {
-  breakfast: { name: '早餐', emoji: '🍳', type: 'breakfast' },
-  lunch:    { name: '午餐', emoji: '🍱', type: 'lunch' },
-  dinner:   { name: '晚餐', emoji: '🥘', type: 'dinner' },
-  snack:    { name: '加餐', emoji: '🍪', type: 'snack' }
+var MEAL_CONFIG = {
+  breakfast: { name: '早餐', icon: 'icon-jiandan', type: 'breakfast' },
+  lunch:    { name: '午餐', icon: 'icon-wucan', type: 'lunch' },
+  dinner:   { name: '晚餐', icon: 'icon-dinner', type: 'dinner' },
+  snack:    { name: '加餐', icon: 'icon-lingshi_guazi', type: 'snack' }
 }
 
-// 食物emoji映射（常见食物类别）
-const FOOD_EMOJI_MAP = {
-  '米饭': '🍚', '面条': '🍜', '面包': '🍞', '馒头': '🥟',
-  '鸡蛋': '🥚', '牛奶': '🥛', '酸奶': '🥛', '豆浆': '🥛',
-  '苹果': '🍎', '香蕉': '🍌', '橙子': '🍊', '葡萄': '🍇',
-  '西瓜': '🍉', '草莓': '🍓', '桃子': '🍑', '梨': '🍐',
-  '鸡肉': '🍗', '牛肉': '🥩', '猪肉': '🥓', '鱼肉': '🐟',
-  '虾': '🦐', '豆腐': '🧈', '蔬菜': '🥬', '沙拉': '🥗',
-  '咖啡': '☕', '茶': '🍵', '果汁': '🧃', '可乐': '🥤',
-  '蛋糕': '🎂', '饼干': '🍪', '巧克力': '🍫', '冰淇淋': '🍦',
-  '火锅': '🍲', '饺子': '🥟', '包子': '🥟', '粥': '🥣',
-  '汉堡': '🍔', '披萨': '🍕', '三明治': '🥪', '寿司': '🍣',
-  '番茄': '🍅', '黄瓜': '🥒', '胡萝卜': '🥕', '玉米': '🌽',
-  '土豆': '🥔', '红薯': '🍠', '花生': '🥜', '核桃': '🌰'
+// 食物图标映射（常见食物类别 → iconfont 图标名）
+var FOOD_ICON_MAP = {
+  '米饭': 'icon-icon-test4', '面条': 'icon-icon-test7', '面包': 'icon-mianbao', '馒头': 'icon-icon-test8',
+  '鸡蛋': 'icon-jiandan', '牛奶': 'icon-icon-test1', '酸奶': 'icon-icon-test1', '豆浆': 'icon-icon-test1',
+  '苹果': 'icon-icon-test6', '香蕉': 'icon-xiangjiao', '橙子': 'icon-icon-test6', '葡萄': 'icon-icon-test11',
+  '西瓜': 'icon-icon-test6', '草莓': 'icon-icon-test11', '桃子': 'icon-icon-test6', '梨': 'icon-icon-test6',
+  '鸡肉': 'icon-icon-test9', '牛肉': 'icon-icon-test9', '猪肉': 'icon-icon-test9', '鱼肉': 'icon-icon-test16',
+  '虾': 'icon-icon-test3', '豆腐': 'icon-icon-test13', '蔬菜': 'icon-icon-test14', '沙拉': 'icon-icon-test15',
+  '咖啡': 'icon-icon-test10', '茶': 'icon-icon-test10', '果汁': 'icon-icon-test10', '可乐': 'icon-icon-test10',
+  '蛋糕': 'icon-icon-test5', '饼干': 'icon-lingshi_guazi', '巧克力': 'icon-icon-test5', '冰淇淋': 'icon-icon-test5',
+  '火锅': 'icon-dinner', '饺子': 'icon-icon-test8', '包子': 'icon-icon-test8', '粥': 'icon-icon-test17',
+  '汉堡': 'icon-icon-test8', '披萨': 'icon-icon-test8', '三明治': 'icon-icon-test8', '寿司': 'icon-icon-test4',
+  '番茄': 'icon-icon-test6', '黄瓜': 'icon-icon-test14', '胡萝卜': 'icon-icon-test14', '玉米': 'icon-icon-test6',
+  '土豆': 'icon-icon-test6', '红薯': 'icon-icon-test6', '花生': 'icon-icon-test11', '核桃': 'icon-icon-test11'
 }
 
 const MEAL_ORDER = ['breakfast', 'lunch', 'dinner', 'snack']
@@ -212,7 +212,7 @@ Page({
           return {
             ...f,
             isFavorite: storage.isFavorite(f.foodCode || ''),
-            emoji: this._getFoodEmoji(f.foodName)
+            icon: this._getFoodIcon(f.foodName)
           }
         })
 
@@ -264,14 +264,14 @@ Page({
     }
   },
 
-  // ==================== 食物emoji ====================
+  // ==================== 食物图标 ====================
 
-  _getFoodEmoji(foodName) {
-    if (!foodName) return '🍽️'
-    for (const [key, emoji] of Object.entries(FOOD_EMOJI_MAP)) {
-      if (foodName.includes(key)) return emoji
+  _getFoodIcon(foodName) {
+    if (!foodName) return 'icon-kongpan'
+    for (var key in FOOD_ICON_MAP) {
+      if (foodName.indexOf(key) !== -1) return FOOD_ICON_MAP[key]
     }
-    return '🍽️'
+    return 'icon-kongpan'
   },
 
   // ==================== 餐次折叠 ====================
@@ -372,19 +372,18 @@ Page({
       // 关键词筛选
       if (keyword && food.foodName && food.foodName.indexOf(keyword) === -1) continue;
       // 分配 emoji
-      food._emoji = this._getFoodEmoji(food.foodName);
+      food._icon = this._getFoodIcon(food.foodName);
       result.push(food);
     }
     return result;
   },
 
-  _getFoodEmoji: function(name) {
-    if (!name) return '🍽️';
-    for (var key in FOOD_EMOJI_MAP) {
-      if (name.indexOf(key) !== -1) return FOOD_EMOJI_MAP[key];
+  _getFoodIcon: function(name) {
+    if (!name) return 'icon-kongpan';
+    for (var key in FOOD_ICON_MAP) {
+      if (name.indexOf(key) !== -1) return FOOD_ICON_MAP[key];
     }
-    // 按分类给默认emoji
-    return '🥘';
+    return 'icon-kongpan';
   },
 
   // ==================== 搜索食物 ====================
@@ -452,7 +451,7 @@ Page({
             weight: f.weight,
             meal: f.meal,
             _displayName: f.name,
-            _emoji: that._getFoodEmoji(f.name),
+            _icon: that._getFoodIcon(f.name),
             _matched: !!match,
             _foodCode: match ? match.foodCode : '',
             _energy: Math.round(energyPer100 * f.weight / 100),
@@ -682,7 +681,7 @@ Page({
     var match = this._matchFoodInDb(db, item._displayName || item.name);
     item._matched = !!match;
     item._foodCode = match ? match.foodCode : '';
-    item._emoji = this._getFoodEmoji(item._displayName || item.name);
+    item._icon = this._getFoodIcon(item._displayName || item.name);
 
     var key = 'aiFoods[' + index + ']';
     var update = {};
@@ -712,6 +711,14 @@ Page({
       showCustomInput: false
     })
     this._calculateNutrition()
+  },
+
+  deselectFood: function() {
+    this.setData({
+      selectedFood: null,
+      selectedFoodIsFav: false,
+      calculatedNutrition: null
+    });
   },
 
   // ==================== 重量输入 ====================
